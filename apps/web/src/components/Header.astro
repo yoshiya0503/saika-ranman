@@ -1,0 +1,29 @@
+---
+import { NAV_ITEMS, SITE_NAME } from '../consts';
+
+const path = Astro.url.pathname;
+const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
+---
+
+<header class="sticky top-0 z-50 border-b border-gold/30 bg-ink-deep/90 backdrop-blur">
+  <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-8 gap-y-2 px-4 py-3">
+    <a href="/" class="font-serif text-2xl font-bold tracking-[0.2em] text-gold">{SITE_NAME}</a>
+    <nav aria-label="メインメニュー">
+      <ul class="flex flex-wrap gap-x-5 gap-y-1 text-sm">
+        {
+          NAV_ITEMS.map((item) => (
+            <li>
+              <a
+                href={item.href}
+                aria-current={isCurrent(item.href) ? 'page' : undefined}
+                class="border-b-2 border-transparent py-1 transition-colors hover:text-gold aria-[current=page]:border-crimson-bright aria-[current=page]:text-gold"
+              >
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+  </div>
+</header>

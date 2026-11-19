@@ -1,0 +1,17 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { SITE_NAME } from '../consts';
+---
+
+<Layout>
+  <section
+    class="relative flex min-h-[70dvh] items-center justify-center overflow-hidden bg-gradient-to-b from-crimson via-ink to-ink-deep px-4 text-center"
+  >
+    <div>
+      <p class="text-xs tracking-[0.5em] text-gold-soft">Y-TAMA LEAGUE</p>
+      <h1 class="mt-6 font-serif text-6xl font-bold tracking-[0.3em] text-paper sm:text-8xl">{SITE_NAME}</h1>
+      <div class="mx-auto mt-8 h-px w-40 bg-gold"></div>
+      <p class="mt-8 text-sm text-paper/70">公式サイト準備中</p>
+    </div>
+  </section>
+</Layout>

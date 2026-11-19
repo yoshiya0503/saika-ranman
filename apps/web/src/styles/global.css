@@ -1,0 +1,23 @@
+@import "tailwindcss";
+
+/* チームカラー。Tailwind のクラス(bg-crimson, text-gold など)として使える。 */
+@theme {
+  --color-crimson: #990100;
+  --color-crimson-bright: #c8140f;
+  --color-ink: #2a2a2a;
+  --color-ink-deep: #161616;
+  --color-gold: #c9a227;
+  --color-gold-soft: #e6cf7a;
+  --color-paper: #f4efe6;
+
+  --font-serif: "Hiragino Mincho ProN", "Yu Mincho", "YuMincho", "Noto Serif JP", serif;
+  --font-sans: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    background-color: var(--color-ink-deep);
+    color: var(--color-paper);
+    font-family: var(--font-sans);
+  }
+}
