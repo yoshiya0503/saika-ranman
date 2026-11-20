@@ -12,6 +12,7 @@ import (
 	"testing"
 
 	"github.com/yoshiya0503/saika-ranman/apps/server/internal/db"
+	"github.com/yoshiya0503/saika-ranman/apps/server/internal/member"
 	"github.com/yoshiya0503/saika-ranman/apps/server/internal/oshi"
 )
 
@@ -119,7 +120,30 @@ func TestAPI(t *testing.T) {
 	if err := oshi.SeedSample(context.Background(), conn); err != nil {
 		t.Fatal(err)
 	}
-	cfg := Config{StaticDir: newTestSite(t), Oshi: oshi.NewStore(conn)}
+	if err := conn.Exec("TRUNCATE members RESTART IDENTITY").Error; err != nil {
+		t.Fatal(err)
+	}
+	if err := member.SeedInitial(context.Background(), conn); err != nil {
+		t.Fatal(err)
+	}
+	cfg := Config{StaticDir: newTestSite(t), Oshi: oshi.NewStore(conn), Members: member.NewStore(conn)}
+
+	t.Run("members are listed in display order without internal fields", func(t *testing.T) {
+		res, body := get(t, cfg, "example.com", "/api/members")
+		if res.StatusCode != http.StatusOK {
+			t.Fatalf("status = %d, body = %s", res.StatusCode, body)
+		}
+		var members []map[string]any
+		if err := json.Unmarshal([]byte(body), &members); err != nil {
+			t.Fatalf("response is not JSON: %v\n%s", err, body)
+		}
+		if len(members) != 5 || members[0]["slug"] != "miki" || members[0]["title"] != "明月之珠" {
+			t.Errorf("members = %v, want 5 members starting with miki", members)
+		}
+		if _, leaked := members[0]["ID"]; leaked || strings.Contains(body, "CreatedAt") {
+			t.Errorf("response exposes internal fields: %s", body)
+		}
+	})
 
 	t.Run("thanks returns the latest season as JSON", func(t *testing.T) {
 		res, body := get(t, cfg, "example.com", "/api/oshi/thanks")

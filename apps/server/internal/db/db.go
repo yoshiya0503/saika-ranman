@@ -8,6 +8,7 @@ import (
 	"gorm.io/gorm"
 	"gorm.io/gorm/logger"
 
+	"github.com/yoshiya0503/saika-ranman/apps/server/internal/member"
 	"github.com/yoshiya0503/saika-ranman/apps/server/internal/oshi"
 )
 
@@ -19,7 +20,7 @@ func Open(databaseURL string) (*gorm.DB, error) {
 	if err != nil {
 		return nil, fmt.Errorf("connect to database: %w", err)
 	}
-	if err := conn.AutoMigrate(oshi.Models()...); err != nil {
+	if err := conn.AutoMigrate(append(oshi.Models(), member.Models()...)...); err != nil {
 		return nil, fmt.Errorf("migrate database: %w", err)
 	}
 	return conn, nil

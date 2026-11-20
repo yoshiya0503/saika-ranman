@@ -28,7 +28,8 @@ API を使うページ(推しコメ Thanks など)を手元で動かすときは
 docker compose up -d db                       # PostgreSQL(ホスト側は 5439 番)
 cd apps/server
 export DATABASE_URL='postgres://postgres:postgres@localhost:5439/saika?sslmode=disable'
-go run . seed-sample                          # 画面確認用の架空のデータを入れる
+go run . seed-members                         # 初期メンバーを登録する
+go run . seed-sample                          # 画面確認用の架空の推しコメを入れる
 PORT=8090 go run .                            # http://localhost:8090
 ```
 
