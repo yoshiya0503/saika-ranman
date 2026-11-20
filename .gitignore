@@ -17,3 +17,6 @@ apps/web/src/assets/members/
 apps/web/src/assets/logo.webp
 apps/web/public/favicon.png
 apps/web/public/cursors/
+
+# 手元の設定(Discord の Client Secret など)。リポジトリに入れない
+apps/server/config.yaml
