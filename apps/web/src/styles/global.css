@@ -21,15 +21,15 @@
     background-color: var(--color-ink-deep);
     color: var(--color-paper);
     font-family: var(--font-sans);
-    /* マウスカーソルをロゴにする。数字はクリック位置で、ひし形の上の角。 */
-    cursor: url('/cursors/default.png') 16 1, auto;
-    cursor: image-set(url('/cursors/default.png') 1x, url('/cursors/default@2x.png') 2x) 16 1, auto;
+    /* マウスカーソルを、矢印にロゴを添えた絵にする。数字はクリック位置で、矢印の先端。 */
+    cursor: url('/cursors/default.png') 1 1, auto;
+    cursor: image-set(url('/cursors/default.png') 1x, url('/cursors/default@2x.png') 2x) 1 1, auto;
   }
 
   a,
   button {
-    cursor: url('/cursors/pointer.png') 16 1, pointer;
-    cursor: image-set(url('/cursors/pointer.png') 1x, url('/cursors/pointer@2x.png') 2x) 16 1, pointer;
+    cursor: url('/cursors/pointer.png') 1 1, pointer;
+    cursor: image-set(url('/cursors/pointer.png') 1x, url('/cursors/pointer@2x.png') 2x) 1 1, pointer;
   }
 }
 
