@@ -17,7 +17,7 @@ export const useLogin = () => {
 
   // Discord のログインは画面ごと Discord へ移る。戻り先はサーバーが決める
   const onDiscordLogin = () => {
-    window.location.href = "/api/admin/v1/auth/discord";
+    window.location.href = "/admin/v1/auth/discord";
   };
 
   return { me, authConfig, reason: reasons[params.get("status") ?? ""], onDiscordLogin, onDevLogin: () => devLogin.mutate() };

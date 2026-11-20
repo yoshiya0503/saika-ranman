@@ -1,22 +1,18 @@
 # ローカル開発・動作確認用。
 # DB は使い捨て: volume を持たないので down でデータごと消える。
-#   DB だけ:   docker compose up -d db        (go run / go test をホストで回すとき)
-#   全部:      docker compose up --build      (http://localhost:8090、管理画面は /admin/)
-#
-# ホストから DB に繋ぐとき:
-#   DATABASE_URL=postgres://postgres:postgres@localhost:5439/saika?sslmode=disable
-#   TEST_DATABASE_URL=postgres://postgres:postgres@localhost:5439/saika_test?sslmode=disable
+#   DB だけ:   docker compose up -d postgres            (go run / go test をホストで回すとき)
+#   全部:      docker compose --profile app up --build  (http://localhost:8090、管理画面は /admin/)
+name: saika-ranman
+
 services:
-  db:
+  postgres:
     image: postgres:18-alpine
     environment:
       POSTGRES_PASSWORD: postgres
-      POSTGRES_DB: saika
+      POSTGRES_DB: saika_development
     ports:
       # 他のプロジェクトの Postgres とぶつからないよう、ホスト側は 5439 にする
       - "5439:5432"
-    volumes:
-      - ./deploy/initdb:/docker-entrypoint-initdb.d:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres"]
       interval: 2s
@@ -25,12 +21,14 @@ services:
 
   app:
     build: .
+    profiles: ["app"]
     environment:
-      DATABASE_URL: postgres://postgres:postgres@db:5432/saika?sslmode=disable
+      APP_ENV: development
+      DATABASE_URL: postgres://postgres:postgres@postgres:5432/saika_development?sslmode=disable
       # 手元でだけ使う。Discord なしで管理画面に入れる
-      ADMIN_DEV_LOGIN: "1"
+      ADMIN_DEV_LOGIN: "true"
     ports:
       - "8090:8080"
     depends_on:
-      db:
+      postgres:
         condition: service_healthy

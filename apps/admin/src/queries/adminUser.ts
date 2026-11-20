@@ -23,12 +23,12 @@ export const adminUserQueries = {
   list: () =>
     queryOptions({
       queryKey: keys.list(),
-      queryFn: () => axios.get<AdminUser[]>("/admin/v1/admin-users").then((r) => r.data),
+      queryFn: () => axios.get<AdminUser[]>("/admin/v1/admins").then((r) => r.data),
     }),
   detail: (id: number) =>
     queryOptions({
       queryKey: keys.detail(id),
-      queryFn: () => axios.get<AdminUser>(`/admin/v1/admin-users/${id}`).then((r) => r.data),
+      queryFn: () => axios.get<AdminUser>(`/admin/v1/admins/${id}`).then((r) => r.data),
     }),
 };
 
@@ -36,7 +36,7 @@ export const useUpdateAdminUser = (id: number) => {
   const queryClient = useQueryClient();
   const { createMessage, createFailedMessage } = useMessage();
   return useMutation({
-    mutationFn: (adminUser: Pick<AdminUser, "role" | "status">) => axios.put<AdminUser>(`/admin/v1/admin-users/${id}`, adminUser).then((r) => r.data),
+    mutationFn: (adminUser: Pick<AdminUser, "role" | "status">) => axios.put<AdminUser>(`/admin/v1/admins/${id}`, adminUser).then((r) => r.data),
     onSuccess: (adminUser) => {
       queryClient.setQueryData(keys.detail(id), adminUser);
       queryClient.invalidateQueries({ queryKey: keys.list() });
@@ -50,7 +50,7 @@ export const useDestroyAdminUser = () => {
   const queryClient = useQueryClient();
   const { createMessage, createFailedMessage } = useMessage();
   return useMutation({
-    mutationFn: (id: number) => axios.delete(`/admin/v1/admin-users/${id}`),
+    mutationFn: (id: number) => axios.delete(`/admin/v1/admins/${id}`),
     onSuccess: (_response, id) => {
       queryClient.removeQueries({ queryKey: keys.detail(id) });
       queryClient.invalidateQueries({ queryKey: keys.list() });

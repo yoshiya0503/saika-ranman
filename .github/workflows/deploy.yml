@@ -16,7 +16,6 @@ jobs:
         image: postgres:18-alpine
         env:
           POSTGRES_PASSWORD: postgres
-          POSTGRES_DB: saika_test
         ports:
           - 5432:5432
         options: >-
@@ -25,7 +24,7 @@ jobs:
           --health-timeout 3s
           --health-retries 10
     env:
-      # 無いと DB を使うテストが skip される
+      # テストはこの名前を元に、パッケージごとの DB (saika_test_<pkg>) を自動で作る
       TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/saika_test?sslmode=disable
     steps:
       - uses: actions/checkout@v4
@@ -42,8 +41,7 @@ jobs:
           cache-dependency-path: apps/server/go.sum
       - run: go vet ./...
         working-directory: apps/server
-      # パッケージ間で同じテスト用 DB を使うので、並列にしない
-      - run: go test -p 1 ./...
+      - run: go test ./...
         working-directory: apps/server
 
   deploy:

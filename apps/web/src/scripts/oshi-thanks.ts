@@ -8,7 +8,7 @@ interface OshiSummary {
   top: { name: string; count: number }[];
 }
 
-const API_URL = '/api/oshi/thanks';
+const API_URL = '/api/v1/oshi/thanks';
 
 function fill(template: HTMLTemplateElement, values: Record<string, string>) {
   const node = template.content.cloneNode(true) as DocumentFragment;

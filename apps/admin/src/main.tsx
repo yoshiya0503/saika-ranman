@@ -11,8 +11,7 @@ import { authQueries } from "@/queries/authentication";
 import { queryClient } from "@/queryClient";
 import { theme } from "@/theme";
 
-// API はサイトと同じサーバーにある。ログイン状態は Cookie で送られるので、トークンを持ち回らない
-axios.defaults.baseURL = "/api";
+// API (/admin/v1) はこの画面と同じサーバーにある。ログイン状態は Cookie で送られるので、トークンを持ち回らない
 
 // ログインが切れていたら「ログインしていない」に書き換える。Layout がそれを見てログイン画面に戻す
 axios.interceptors.response.use(

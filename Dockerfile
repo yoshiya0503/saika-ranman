@@ -24,6 +24,7 @@ WORKDIR /app
 COPY --from=server /server ./server
 COPY --from=web /repo/apps/web/dist ./public
 COPY --from=web /repo/apps/admin/dist ./admin
-ENV STATIC_DIR=/app/public ADMIN_DIR=/app/admin UPLOAD_DIR=/app/uploads PORT=8080
+# APP_ENV=production: 起動時にマイグレーションを流さない (デプロイのときに ./server migrate up を流す)、開発用ログインを使えなくする
+ENV APP_ENV=production STATIC_DIR=/app/public ADMIN_DIR=/app/admin UPLOAD_DIR=/app/uploads PORT=8080
 EXPOSE 8080
 CMD ["./server"]

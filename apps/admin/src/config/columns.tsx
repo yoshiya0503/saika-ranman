@@ -8,7 +8,7 @@ import type { Member } from "@/queries/member";
 export const columns = {
   members: (): GridColDef<Member>[] => [
     { headerName: "ID", field: "id", flex: 0.4 },
-    { headerName: "立ち絵", field: "image_url", flex: 0.8, sortable: false },
+    { headerName: "立ち絵", field: "image", flex: 0.8, sortable: false },
     { headerName: "名前", field: "name", flex: 1.2 },
     { headerName: "二つ名", field: "title", flex: 1 },
     { headerName: "URL用の名前", field: "slug", flex: 1 },

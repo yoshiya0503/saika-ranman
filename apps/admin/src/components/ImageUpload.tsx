@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import CloudUploadIcon from "@mui/icons-material/CloudUpload";
+import DeleteIcon from "@mui/icons-material/DeleteOutlined";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Stack from "@mui/material/Stack";
@@ -9,6 +10,8 @@ type Props = {
   label: string;
   url?: string;
   onUpload: (file: File) => Promise<void>;
+  // 指定すると、画像があるときに「削除」を出す
+  onDelete?: () => void;
 };
 
 // 今の画像の表示と、差し替えのボタン。選んだ時点でアップロードする
@@ -57,6 +60,11 @@ export const ImageUpload = (props: Props) => {
         <Button variant="contained" startIcon={<CloudUploadIcon />} loading={isUploading} onClick={() => inputRef.current?.click()}>
           {props.label}
         </Button>
+        {props.url && props.onDelete && (
+          <Button variant="text" color="inherit" size="small" startIcon={<DeleteIcon />} onClick={props.onDelete}>
+            画像を削除
+          </Button>
+        )}
         <Typography variant="caption" color="text.secondary">
           PNG / JPEG / WebP、20MB まで。選ぶとすぐに差し替わります。
         </Typography>

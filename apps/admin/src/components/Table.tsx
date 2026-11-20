@@ -27,7 +27,7 @@ export const Table = <T extends GridValidRowModel>(props: Props<T>) => {
   // 列の名前から、よくある見せ方を決める(個別に renderCell があればそちらを使う)
   const columns = _.map(props.columns, (column): GridColDef<T> => {
     if (column.renderCell) return column;
-    if (_.endsWith(column.field, "image_url")) {
+    if (column.field === "image" || _.endsWith(column.field, "_image")) {
       return { ...column, renderCell: (params) => <Thumbnail url={params.value as string} /> };
     }
     if (column.field === "status") {

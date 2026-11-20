@@ -1,9 +1,9 @@
 import _ from "lodash";
-import axios from "axios";
 import { Component } from "react";
 import Alert from "@mui/material/Alert";
 import AlertTitle from "@mui/material/AlertTitle";
 import Button from "@mui/material/Button";
+import { describeError } from "@/utils/error";
 
 type Props = {
   // 「もう一度試す」を押したとき。失敗した取得をやり直せる状態に戻す
@@ -13,14 +13,6 @@ type Props = {
 
 type State = {
   error?: unknown;
-};
-
-// サーバーはエラーの理由を { detail: "..." } で返す
-const describe = (error: unknown) => {
-  if (!axios.isAxiosError(error)) return "予期しないエラーが起きました";
-  if (!error.response) return "サーバーに接続できません";
-  const detail = error.response.data?.detail;
-  return _.isString(detail) ? detail : error.response.statusText;
 };
 
 // 中の取得が失敗したときに、画面を真っ白にせず理由を出す
@@ -49,7 +41,7 @@ export class ErrorBoundary extends Component<Props, State> {
         }
       >
         <AlertTitle>読み込みに失敗しました</AlertTitle>
-        {describe(this.state.error)}
+        {describeError(this.state.error)}
       </Alert>
     );
   }

@@ -16,8 +16,8 @@ export const authQueries = {
       queryKey: ["me"],
       queryFn: async (): Promise<AdminUser | null> => {
         try {
-          const response = await axios.get("/admin/v1/auth/me");
-          return response.data.me;
+          const response = await axios.get<AdminUser>("/admin/v1/auth/me");
+          return response.data;
         } catch (e) {
           if (axios.isAxiosError(e) && e.response?.status === 401) return null;
           throw e;
@@ -38,7 +38,7 @@ export const useDevLogin = () => {
   const queryClient = useQueryClient();
   const { createMessage, createFailedMessage } = useMessage();
   return useMutation({
-    mutationFn: () => axios.post<{ me: AdminUser }>("/admin/v1/auth/dev-login").then((r) => r.data.me),
+    mutationFn: () => axios.post<AdminUser>("/admin/v1/auth/dev-login").then((r) => r.data),
     onSuccess: (me) => {
       queryClient.setQueryData(authQueries.me().queryKey, me);
       createMessage({ status: "success", title: "ログインに成功しました" });

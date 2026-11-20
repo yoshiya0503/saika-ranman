@@ -12,9 +12,9 @@ export default defineConfig({
   },
   server: {
     port: 3000,
-    // 開発中は、API とアップロード済みの画像を手元の Go サーバー(apps/server)から取る
+    // 開発中は、管理 API とアップロード済みの画像を手元の Go サーバー(apps/server)から取る
     proxy: {
-      "/api": "http://localhost:8090",
+      "/admin/v1": "http://localhost:8090",
       "/uploads": "http://localhost:8090",
     },
   },

@@ -3,6 +3,10 @@ primary_region = 'nrt'
 
 [build]
 
+[deploy]
+  # 新しいバージョンを出す前に、テーブル定義を更新する
+  release_command = './server migrate up'
+
 [env]
   CANONICAL_HOST = 'saika-ranman.com'
 

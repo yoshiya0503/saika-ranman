@@ -1,5 +1,4 @@
-import _ from "lodash";
-import axios from "axios";
+import { describeError } from "@/utils/error";
 import type { StateCreator } from "zustand";
 
 export interface Message {
@@ -24,19 +23,9 @@ export const createMessageSlice: StateCreator<MessageSlice, [], [], MessageSlice
   removeMessage: () => {
     set({ isOpenMessage: false });
   },
-  // サーバーはエラーの理由を { detail: "..." } で返すので、それを説明として出す
+  // 失敗の理由 (サーバーの返したエラー) を説明として添える
   createFailedMessage: (message, e) => {
-    if (!axios.isAxiosError(e)) {
-      set({ message: { title: "予期しないエラー", status: "error" }, isOpenMessage: true });
-      return;
-    }
-    if (!e.response) {
-      set({ message: { title: "サーバーに接続できません", status: "error" }, isOpenMessage: true });
-      return;
-    }
-    const detail = e.response.data?.detail;
-    const description = _.isString(detail) ? detail : e.response.statusText;
-    set({ message: { title: message.title, description, status: "error" }, isOpenMessage: true });
+    set({ message: { title: message.title, description: describeError(e), status: "error" }, isOpenMessage: true });
   },
 });
 

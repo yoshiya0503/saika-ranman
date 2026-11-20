@@ -1,0 +1,152 @@
+// Package config は設定の置き場所。環境ごとに違う値も、挙動を調整する値もここにまとめる。
+// 優先順位は 環境変数 > 設定ファイル (config.yaml、任意) > 既定値 (setDefaults)。
+// キーは snake_case で、環境変数は同名の大文字 (例: SESSION_TTL=48h)。
+package config
+
+import (
+	"errors"
+	"fmt"
+	"strings"
+	"time"
+
+	"github.com/samber/lo"
+	"github.com/spf13/viper"
+)
+
+type Config struct {
+	Port        string `mapstructure:"port"`
+	DatabaseURL string `mapstructure:"database_url"`
+	Env         string `mapstructure:"env"`
+
+	// サイト (apps/web) と管理画面 (apps/admin) のビルド結果の場所。このサーバーが配信する
+	StaticDir string `mapstructure:"static_dir"`
+	AdminDir  string `mapstructure:"admin_dir"`
+	// 指定すると www. 付きのアクセスをこのホストへ転送する
+	CanonicalHost string `mapstructure:"canonical_host"`
+
+	PageSizeDefault int `mapstructure:"page_size_default"`
+	PageSizeMax     int `mapstructure:"page_size_max"`
+
+	UploadDir      string `mapstructure:"upload_dir"`
+	UploadBaseURL  string `mapstructure:"upload_base_url"`
+	UploadMaxBytes int64  `mapstructure:"upload_max_bytes"`
+
+	// 管理画面の Discord ログイン。client_id と client_secret が無ければ Discord ログインは出さない
+	DiscordClientID     string `mapstructure:"discord_client_id"`
+	DiscordClientSecret string `mapstructure:"discord_client_secret"`
+	// ログインのあと Discord から戻ってくる URL。Discord 側のアプリにも同じものを登録する
+	DiscordRedirectURL string `mapstructure:"discord_redirect_url"`
+	DiscordBaseURL     string `mapstructure:"discord_base_url"`
+	// 承認なしでオーナーとして入れる Discord のユーザー ID (カンマ区切り)
+	AdminOwnerDiscordIDs string `mapstructure:"admin_owner_discord_ids"`
+	// 管理画面の URL。ログインのあとここへ戻す
+	AdminURL string `mapstructure:"admin_url"`
+	// 手元の開発用。Discord なしでオーナーとして入れるログインを出す。開発環境の外では起動を止める
+	AdminDevLogin bool `mapstructure:"admin_dev_login"`
+	// 管理画面にログインしたままでいられる期間
+	SessionTTL time.Duration `mapstructure:"session_ttl"`
+
+	// 推しコメ Thanks の「たくさん応援してくださった皆さま」に載せる人数
+	OshiTopCount int `mapstructure:"oshi_top_count"`
+}
+
+// viper の Unmarshal は既定値などで登録済みのキーにしか AutomaticEnv の環境変数を反映しないので、
+// Config に足したフィールドは必ずここにも足す。
+func setDefaults(v *viper.Viper) {
+	v.SetDefault("port", "8080")
+	v.SetDefault("database_url", "postgres://postgres:postgres@localhost:5439/saika_development?sslmode=disable")
+	v.SetDefault("env", "development")
+
+	v.SetDefault("static_dir", "../web/dist")
+	v.SetDefault("admin_dir", "../admin/dist")
+	v.SetDefault("canonical_host", "")
+
+	v.SetDefault("page_size_default", 100)
+	v.SetDefault("page_size_max", 500)
+
+	v.SetDefault("upload_dir", "./uploads")
+	v.SetDefault("upload_base_url", "/uploads")
+	v.SetDefault("upload_max_bytes", 20*1024*1024)
+
+	v.SetDefault("discord_client_id", "")
+	v.SetDefault("discord_client_secret", "")
+	v.SetDefault("discord_redirect_url", "")
+	v.SetDefault("discord_base_url", "https://discord.com")
+	v.SetDefault("admin_owner_discord_ids", "")
+	v.SetDefault("admin_url", "/admin/")
+	v.SetDefault("admin_dev_login", false)
+	v.SetDefault("session_ttl", 30*24*time.Hour)
+
+	v.SetDefault("oshi_top_count", 10)
+}
+
+func Load() (*Config, error) {
+	v := viper.New()
+	setDefaults(v)
+
+	v.AutomaticEnv()
+	v.SetEnvKeyReplacer(strings.NewReplacer(".", "_"))
+	_ = v.BindEnv("env", "APP_ENV", "ENV")
+
+	if file := v.GetString("config_file"); file != "" {
+		v.SetConfigFile(file)
+	} else {
+		v.SetConfigName("config")
+		v.SetConfigType("yaml")
+		v.AddConfigPath(".")
+	}
+	if err := v.ReadInConfig(); err != nil {
+		var notFound viper.ConfigFileNotFoundError
+		if !errors.As(err, &notFound) {
+			return nil, fmt.Errorf("config: failed to read config file: %w", err)
+		}
+	}
+
+	var cfg Config
+	if err := v.Unmarshal(&cfg); err != nil {
+		return nil, fmt.Errorf("config: failed to unmarshal: %w", err)
+	}
+	if err := cfg.validate(); err != nil {
+		return nil, err
+	}
+	return &cfg, nil
+}
+
+func MustLoad() *Config {
+	cfg, err := Load()
+	if err != nil {
+		panic(err)
+	}
+	return cfg
+}
+
+func (c *Config) validate() error {
+	if c.PageSizeDefault <= 0 || c.PageSizeMax < c.PageSizeDefault {
+		return errors.New("config: page_size_default must be positive and <= page_size_max")
+	}
+	if c.UploadDir == "" || c.UploadBaseURL == "" || c.UploadMaxBytes <= 0 {
+		return errors.New("config: upload_dir, upload_base_url and a positive upload_max_bytes are required")
+	}
+	if c.SessionTTL <= 0 || c.OshiTopCount <= 0 {
+		return errors.New("config: session_ttl and oshi_top_count must be positive")
+	}
+	if c.AdminDevLogin && !c.IsDevelopment() {
+		return errors.New("config: admin_dev_login is only for env=development")
+	}
+	if c.DiscordEnabled() && c.DiscordRedirectURL == "" {
+		return errors.New("config: discord_redirect_url is required when discord_client_id and discord_client_secret are set")
+	}
+	return nil
+}
+
+func (c *Config) IsDevelopment() bool {
+	return c.Env == "development"
+}
+
+func (c *Config) DiscordEnabled() bool {
+	return c.DiscordClientID != "" && c.DiscordClientSecret != ""
+}
+
+func (c *Config) OwnerDiscordIDs() []string {
+	return lo.Compact(lo.Map(strings.Split(c.AdminOwnerDiscordIDs, ","), func(id string, _ int) string { return strings.TrimSpace(id) }))
+}
