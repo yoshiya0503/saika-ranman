@@ -1,0 +1,13 @@
+---
+// YouTube と X 以外のリンクに使う、種類を問わないアイコン(鎖)。
+interface Props {
+  class?: string;
+}
+
+const { class: className = 'size-4' } = Astro.props;
+---
+
+<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class={className}>
+  <path d="M10 13a5 5 0 0 0 7.07 0l3-3a5 5 0 0 0-7.07-7.07l-1.5 1.5"></path>
+  <path d="M14 11a5 5 0 0 0-7.07 0l-3 3a5 5 0 0 0 7.07 7.07l1.5-1.5"></path>
+</svg>

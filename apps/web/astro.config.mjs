@@ -7,8 +7,8 @@ export default defineConfig({
   vite: {
     plugins: [tailwindcss()],
     server: {
-      // 開発中は、API へのアクセスを手元の Go サーバー(apps/server)へ流す
-      proxy: { '/api': 'http://localhost:8090' },
+      // 開発中は、API とアップロード済みの画像を手元の Go サーバー(apps/server)から取る
+      proxy: { '/api': 'http://localhost:8090', '/uploads': 'http://localhost:8090' },
     },
   },
 });

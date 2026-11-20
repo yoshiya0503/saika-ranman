@@ -1,0 +1,52 @@
+---
+import XIcon from './XIcon.astro';
+import YouTubeIcon from './YouTubeIcon.astro';
+import ShopIcon from './ShopIcon.astro';
+import LinkIcon from './LinkIcon.astro';
+import type { Member, MemberLink } from '../data/members';
+
+interface Props {
+  member: Member;
+}
+
+const { member } = Astro.props;
+
+// 種類ごとのアイコンと呼び名。YouTube と X はアイコンだけの丸ボタン、ほかはアイコンと名前を並べる。
+const kinds = {
+  youtube: { Icon: YouTubeIcon, name: 'YouTube', iconOnly: true },
+  x: { Icon: XIcon, name: 'X', iconOnly: true },
+  raidori: { Icon: LinkIcon, name: 'ライドリ', iconOnly: false },
+  booth: { Icon: ShopIcon, name: 'BOOTH', iconOnly: false },
+  other: { Icon: LinkIcon, name: 'リンク', iconOnly: false },
+};
+
+const links = member.links.map((link: MemberLink) => {
+  const kind = kinds[link.kind] ?? kinds.other;
+  return { ...kind, href: link.url, name: (link.kind === 'other' && link.label) || kind.name };
+});
+---
+
+{
+  links.length > 0 && (
+    <ul class="mt-8 flex flex-wrap gap-3">
+      {links.map(({ Icon, name, href, iconOnly }) => (
+        <li>
+          <a
+            href={href}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`${member.name}の${name}`}
+            title={name}
+            class:list={[
+              'flex h-12 items-center justify-center gap-2 rounded-full border border-gold/50 text-gold transition-colors hover:bg-gold hover:text-ink-deep',
+              iconOnly ? 'w-12' : 'px-5 text-sm tracking-wider',
+            ]}
+          >
+            <Icon class="size-5" />
+            {!iconOnly && <span>{name}</span>}
+          </a>
+        </li>
+      ))}
+    </ul>
+  )
+}

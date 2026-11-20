@@ -1,12 +1,13 @@
 ---
-import { Image } from 'astro:assets';
 import Layout from '../layouts/Layout.astro';
 import SectionHeading from '../components/SectionHeading.astro';
 import MemberCard from '../components/MemberCard.astro';
-import { HERO_ORDER, MEMBERS } from '../data/members';
+import { getMembers, inHeroOrder } from '../data/members';
 import { SITE_NAME } from '../consts';
 
-const heroMembers = HERO_ORDER.flatMap((slug) => MEMBERS.filter((member) => member.slug === slug));
+const members = await getMembers();
+// 立ち絵のないメンバーは、トップの整列には並べない
+const heroMembers = inHeroOrder(members).filter((member) => member.image);
 ---
 
 <Layout>
@@ -22,14 +23,7 @@ const heroMembers = HERO_ORDER.flatMap((slug) => MEMBERS.filter((member) => memb
       {
         heroMembers.map((member, i) => (
           <div class="hero-member shrink-0 sm:-mx-4" style={`--i: ${i}`}>
-            <Image
-              src={member.image}
-              alt={member.name}
-              widths={[240, 480, 720]}
-              sizes="(min-width: 640px) 26vw, 35vw"
-              loading="eager"
-              class="h-[44vw] w-auto sm:h-[min(52dvh,26vw)]"
-            />
+            <img src={member.image} alt={member.name} loading="eager" class="h-[44vw] w-auto sm:h-[min(52dvh,26vw)]" />
           </div>
         ))
       }
@@ -52,7 +46,7 @@ const heroMembers = HERO_ORDER.flatMap((slug) => MEMBERS.filter((member) => memb
   <section class="mx-auto max-w-6xl px-4 py-20">
     <SectionHeading en="MEMBER" title="メンバー" />
     <div class="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
-      {MEMBERS.map((member) => <MemberCard member={member} />)}
+      {members.map((member) => <MemberCard member={member} />)}
     </div>
   </section>
 </Layout>

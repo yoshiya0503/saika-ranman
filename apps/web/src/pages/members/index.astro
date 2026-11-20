@@ -2,12 +2,14 @@
 import Layout from '../../layouts/Layout.astro';
 import PageHeading from '../../components/PageHeading.astro';
 import MemberCard from '../../components/MemberCard.astro';
-import { MEMBERS } from '../../data/members';
+import { getMembers } from '../../data/members';
+
+const members = await getMembers();
 ---
 
 <Layout title="メンバー">
   <PageHeading en="MEMBER" title="メンバー" />
   <div class="mx-auto grid max-w-6xl grid-cols-2 gap-4 px-4 pb-24 sm:grid-cols-3 lg:grid-cols-5">
-    {MEMBERS.map((member) => <MemberCard member={member} />)}
+    {members.map((member) => <MemberCard member={member} />)}
   </div>
 </Layout>
