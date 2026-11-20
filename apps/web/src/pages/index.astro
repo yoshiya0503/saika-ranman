@@ -3,8 +3,10 @@ import { Image } from 'astro:assets';
 import Layout from '../layouts/Layout.astro';
 import SectionHeading from '../components/SectionHeading.astro';
 import MemberCard from '../components/MemberCard.astro';
-import { MEMBERS } from '../data/members';
+import { HERO_ORDER, MEMBERS } from '../data/members';
 import { SITE_NAME } from '../consts';
+
+const heroMembers = HERO_ORDER.flatMap((slug) => MEMBERS.filter((member) => member.slug === slug));
 ---
 
 <Layout>
@@ -18,7 +20,7 @@ import { SITE_NAME } from '../consts';
 
     <div class="relative mx-auto mt-8 flex max-w-6xl flex-wrap items-end justify-center px-2 sm:flex-nowrap">
       {
-        MEMBERS.map((member, i) => (
+        heroMembers.map((member, i) => (
           <div class="hero-member shrink-0 sm:-mx-4" style={`--i: ${i}`}>
             <Image
               src={member.image}

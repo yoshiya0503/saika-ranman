@@ -38,10 +38,9 @@ const links = [
     </div>
 
     <div>
-      <p class="text-xs tracking-[0.4em] text-gold">MEMBER</p>
-      <h1 class="mt-2 font-serif text-5xl font-bold">{member.name}</h1>
+      <p class="font-serif text-xl tracking-[0.5em] text-gold">{member.title}</p>
+      <h1 class="mt-3 font-serif text-5xl font-bold">{member.name}</h1>
       <div class="mt-4 h-px w-24" style="background-color: var(--member)"></div>
-      {member.catchphrase && <p class="mt-6 text-lg text-gold-soft">{member.catchphrase}</p>}
       <p class="mt-6 leading-loose whitespace-pre-line text-paper/80">
         {member.profile ?? 'プロフィール準備中です。'}
       </p>

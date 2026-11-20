@@ -25,8 +25,8 @@ const { member } = Astro.props;
     />
   </div>
   <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink-deep via-ink-deep/80 to-transparent px-3 pt-12 pb-3">
-    <p class="font-serif text-lg font-bold">{member.name}</p>
-    {member.catchphrase && <p class="mt-1 text-xs text-paper/70">{member.catchphrase}</p>}
+    <p class="font-serif text-xs tracking-[0.3em] text-gold-soft">{member.title}</p>
+    <p class="mt-1 font-serif text-lg font-bold">{member.name}</p>
     <p class="mt-2 text-[10px] tracking-[0.3em] text-gold opacity-0 transition-opacity group-hover:opacity-100">
       VIEW PROFILE →
     </p>
