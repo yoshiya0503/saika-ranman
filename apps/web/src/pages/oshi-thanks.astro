@@ -6,16 +6,25 @@ import { SITE_NAME } from '../consts';
 const { rounds, top } = OSHI_SAMPLE;
 const latestFirst = [...rounds].sort((a, b) => b.round - a.round);
 
-// 名前が増えても流れる速さが変わらないよう、行数から 1 周の時間を決める。
+// 最初の 1 周はページを開いた時点で先頭が見えている状態から流し、2 周目からは下から入ってくる。
+// 正確な時間は下のスクリプトが実際の高さから決める。ここの値は、それまでの間の見積もり。
+const SPEED_PX_PER_SECOND = 88;
 const NAMES_PER_LINE = 3;
-const SECONDS_PER_LINE = 0.6;
+const ESTIMATED_LINE_PX = 40;
+const ESTIMATED_VIEW_PX = 700;
 const lines = latestFirst.reduce((sum, r) => sum + Math.ceil(r.names.length / NAMES_PER_LINE) + 4, top.length + 12);
-const duration = Math.max(15, Math.round(lines * SECONDS_PER_LINE));
+const estimatedContentPx = lines * ESTIMATED_LINE_PX;
+const intro = Math.round(estimatedContentPx / SPEED_PX_PER_SECOND);
+const loop = Math.round((estimatedContentPx + ESTIMATED_VIEW_PX) / SPEED_PX_PER_SECOND);
 ---
 
 <Layout title="推しコメ Thanks" description={`${SITE_NAME}を推しコメで応援してくださった皆さま`}>
   <section class="credits" aria-label="推しコメしてくださった皆さま">
-    <div class="credits-roll text-center" style={`--duration: ${duration}s`}>
+    <div
+      class="credits-roll text-center"
+      data-speed={SPEED_PX_PER_SECOND}
+      style={`--intro: ${intro}s; --loop: ${loop}s`}
+    >
       <p class="text-xs tracking-[0.5em] text-gold">SPECIAL THANKS</p>
       <h1 class="mt-4 font-serif text-4xl font-bold tracking-[0.2em]">推しコメ Thanks</h1>
       <p class="mt-6 text-sm leading-loose text-paper/70">
@@ -71,6 +80,12 @@ const duration = Math.max(15, Math.round(lines * SECONDS_PER_LINE));
     padding-block: 4rem;
   }
 
+  @keyframes intro {
+    to {
+      transform: translateY(-100%);
+    }
+  }
+
   @keyframes roll {
     from {
       transform: translateY(calc(100dvh - 10rem));
@@ -82,7 +97,9 @@ const duration = Math.max(15, Math.round(lines * SECONDS_PER_LINE));
 
   @media (prefers-reduced-motion: no-preference) {
     .credits-roll {
-      animation: roll var(--duration) linear infinite;
+      animation:
+        intro var(--intro) linear both,
+        roll var(--loop) linear var(--intro) infinite;
     }
 
     /* 名前を探しやすいよう、カーソルを乗せている間は止める */
@@ -98,3 +115,17 @@ const duration = Math.max(15, Math.round(lines * SECONDS_PER_LINE));
     }
   }
 </style>
+
+<script>
+  // 流れる速さが一定になるよう、実際の高さから 1 周の時間を決める。
+  document.addEventListener('astro:page-load', () => {
+    const roll = document.querySelector<HTMLElement>('.credits-roll');
+    if (!roll?.parentElement) return;
+
+    const speed = Number(roll.dataset.speed);
+    const contentHeight = roll.offsetHeight;
+    const viewHeight = roll.parentElement.clientHeight;
+    roll.style.setProperty('--intro', `${contentHeight / speed}s`);
+    roll.style.setProperty('--loop', `${(contentHeight + viewHeight) / speed}s`);
+  });
+</script>
