@@ -1,6 +1,4 @@
-// メンバーの情報は、サーバー(apps/server)の API から取る。編集は管理画面(/admin/)で行う。
-// 開発中はページを開くたびに取り直すので、管理画面で保存して再読み込みすれば反映される。
-// ビルドのときは、その時点の内容でページを作る。
+import { fetchAPI } from './api';
 
 /** 「誕生日|6月7日」のような、見出しと内容の 1 行 */
 export interface MemberDetail {
@@ -43,23 +41,9 @@ export interface Member {
   hero_order: number;
 }
 
-// サーバーの場所。ビルドする環境に合わせて API_URL で変える
-const API_URL = import.meta.env.API_URL ?? 'http://localhost:8090';
-
 /** メンバーを一覧の並び順で返す。 */
-export async function getMembers(): Promise<Member[]> {
-  const url = `${API_URL}/api/v1/members`;
-  let response: Response;
-  try {
-    response = await fetch(url);
-  } catch (cause) {
-    // 取れないまま進めると、メンバーのいないサイトができてしまうので止める
-    throw new Error(`メンバーを取得できません。サーバー(apps/server)が動いているか確認してください: ${url}`, { cause });
-  }
-  if (!response.ok) {
-    throw new Error(`メンバーを取得できません(${response.status}): ${url}`);
-  }
-  return response.json();
+export function getMembers(): Promise<Member[]> {
+  return fetchAPI<Member[]>('/members');
 }
 
 /** トップの整列の並び(左から)にする。 */

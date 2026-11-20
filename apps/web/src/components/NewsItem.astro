@@ -1,0 +1,18 @@
+---
+// ニュースの一覧の 1 行。
+import { formatDate } from '../data/api';
+import type { News } from '../data/news';
+
+interface Props {
+  news: News;
+}
+
+const { news } = Astro.props;
+---
+
+<li class="reveal border-b border-gold/15">
+  <a href={`/news/${news.id}/`} class="group flex flex-col gap-1 py-5 sm:flex-row sm:items-baseline sm:gap-8">
+    <time datetime={news.published_at} class="shrink-0 font-serif text-sm tracking-wider text-gold">{formatDate(news.published_at)}</time>
+    <span class="transition-colors group-hover:text-gold-soft">{news.title}</span>
+  </a>
+</li>

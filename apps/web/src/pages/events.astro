@@ -1,11 +1,15 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import PageHeading from '../components/PageHeading.astro';
+import EventList from '../components/EventList.astro';
+import { getUpcomingEvents } from '../data/events';
+
+const events = await getUpcomingEvents('event');
 ---
 
 <Layout title="イベント">
   <PageHeading en="EVENT" title="イベント" />
-  <div class="mx-auto max-w-6xl px-4 pb-24">
-    <p class="text-paper/70">準備中です。</p>
+  <div class="mx-auto max-w-4xl px-4 pb-24">
+    <EventList events={events} empty="これからのイベントは、決まり次第お知らせします。" />
   </div>
 </Layout>

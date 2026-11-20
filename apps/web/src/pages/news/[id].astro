@@ -1,0 +1,27 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { formatDate } from '../../data/api';
+import { getNews, type News } from '../../data/news';
+
+export async function getStaticPaths() {
+  const news = await getNews();
+  return news.map((item) => ({ params: { id: String(item.id) }, props: { news: item } }));
+}
+
+interface Props {
+  news: News;
+}
+
+const { news } = Astro.props;
+---
+
+<Layout title={news.title}>
+  <article class="mx-auto max-w-3xl px-4 py-16">
+    <time datetime={news.published_at} class="font-serif text-sm tracking-wider text-gold">{formatDate(news.published_at)}</time>
+    <h1 class="mt-3 font-serif text-3xl leading-snug font-bold sm:text-4xl">{news.title}</h1>
+    <div class="mt-6 h-px w-24 bg-crimson-bright"></div>
+    {news.image && <img src={news.image} alt="" class="mt-10 max-h-[70dvh] w-full rounded-sm object-contain" />}
+    <p class="mt-10 leading-loose whitespace-pre-line text-paper/85">{news.body}</p>
+    <a href="/news/" class="mt-12 inline-block text-sm text-paper/60 hover:text-gold">← ニュース一覧へ</a>
+  </article>
+</Layout>

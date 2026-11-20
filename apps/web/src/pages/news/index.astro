@@ -1,0 +1,15 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import PageHeading from '../../components/PageHeading.astro';
+import NewsItem from '../../components/NewsItem.astro';
+import { getNews } from '../../data/news';
+
+const news = await getNews();
+---
+
+<Layout title="ニュース">
+  <PageHeading en="NEWS" title="ニュース" />
+  <div class="mx-auto max-w-4xl px-4 pb-24">
+    {news.length > 0 ? <ul>{news.map((item) => <NewsItem news={item} />)}</ul> : <p class="text-paper/70">まだニュースはありません。</p>}
+  </div>
+</Layout>

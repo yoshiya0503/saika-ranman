@@ -1,0 +1,24 @@
+---
+// これからの予定の並び。終わった予定は、開いた時点で画面側(hide-past.ts)が隠す。
+import EventItem from './EventItem.astro';
+import type { Event } from '../data/events';
+
+interface Props {
+  events: Event[];
+  /** 予定が 1 つもないときに出す文言 */
+  empty: string;
+  /** 指定すると、先頭のその件数だけを出す */
+  limit?: number;
+}
+
+const { events, empty, limit } = Astro.props;
+---
+
+<ul data-upcoming data-upcoming-limit={limit}>
+  {events.map((event) => <EventItem event={event} />)}
+</ul>
+<p data-upcoming-empty hidden={events.length > 0} class="reveal text-paper/70">{empty}</p>
+
+<script>
+  import '../scripts/hide-past';
+</script>

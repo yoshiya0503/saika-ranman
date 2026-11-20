@@ -3,9 +3,16 @@ import Layout from '../layouts/Layout.astro';
 import SectionHeading from '../components/SectionHeading.astro';
 import MemberCard from '../components/MemberCard.astro';
 import { getMembers, inHeroOrder, mainImage } from '../data/members';
+import NewsItem from '../components/NewsItem.astro';
+import EventList from '../components/EventList.astro';
+import { getNews } from '../data/news';
+import { getUpcomingEvents } from '../data/events';
 import { SITE_NAME } from '../consts';
 
 const members = await getMembers();
+// トップには新しいニュースを 3 件と、いちばん近い予定を 1 件
+const news = await getNews(3);
+const events = await getUpcomingEvents();
 // 立ち絵のないメンバーは、トップの整列には並べない
 const heroMembers = inHeroOrder(members).filter(mainImage);
 ---
@@ -33,13 +40,19 @@ const heroMembers = inHeroOrder(members).filter(mainImage);
 
   <section class="mx-auto max-w-6xl px-4 py-20">
     <SectionHeading en="NEWS" title="ニュース" />
-    <p class="reveal mt-8 text-paper/70">準備中です。</p>
+    <div class="mt-8">
+      {news.length > 0 ? <ul>{news.map((item) => <NewsItem news={item} />)}</ul> : <p class="reveal text-paper/70">まだニュースはありません。</p>}
+    </div>
+    {news.length > 0 && <a href="/news/" class="reveal mt-6 inline-block text-sm text-paper/60 hover:text-gold">ニュース一覧へ →</a>}
   </section>
 
   <section class="bg-ink">
     <div class="mx-auto max-w-6xl px-4 py-20">
-      <SectionHeading en="NEXT LIVE" title="次の配信" />
-      <p class="reveal mt-8 text-paper/70">準備中です。</p>
+      <SectionHeading en="NEXT" title="次の予定" />
+      <div class="mt-4">
+        <EventList events={events} limit={1} empty="次の予定は、決まり次第お知らせします。" />
+      </div>
+      <a href="/schedule/" class="reveal mt-6 inline-block text-sm text-paper/60 hover:text-gold">スケジュールへ →</a>
     </div>
   </section>
 
