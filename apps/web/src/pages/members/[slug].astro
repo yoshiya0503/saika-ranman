@@ -1,6 +1,8 @@
 ---
 import { Image } from 'astro:assets';
 import Layout from '../../layouts/Layout.astro';
+import XIcon from '../../components/XIcon.astro';
+import YouTubeIcon from '../../components/YouTubeIcon.astro';
 import { MEMBERS, type Member } from '../../data/members';
 
 export function getStaticPaths() {
@@ -13,8 +15,8 @@ interface Props {
 
 const { member } = Astro.props;
 const links = [
-  { label: 'YouTube', href: member.youtube },
-  { label: 'X', href: member.x },
+  { label: 'YouTube', href: member.youtube, Icon: YouTubeIcon },
+  { label: 'X', href: member.x, Icon: XIcon },
 ].filter((link) => link.href);
 ---
 
@@ -47,15 +49,17 @@ const links = [
       {
         links.length > 0 && (
           <ul class="mt-8 flex gap-3">
-            {links.map((link) => (
+            {links.map(({ label, href, Icon }) => (
               <li>
                 <a
-                  href={link.href}
+                  href={href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  class="inline-block border border-gold/50 px-5 py-2 text-sm text-gold transition-colors hover:bg-gold hover:text-ink-deep"
+                  aria-label={`${member.name}の${label}`}
+                  title={label}
+                  class="flex size-12 items-center justify-center rounded-full border border-gold/50 text-gold transition-colors hover:bg-gold hover:text-ink-deep"
                 >
-                  {link.label}
+                  <Icon class="size-5" />
                 </a>
               </li>
             ))}
