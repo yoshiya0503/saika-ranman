@@ -19,22 +19,16 @@ import { SITE_NAME } from '../consts';
     <div class="relative mx-auto mt-8 flex max-w-6xl flex-wrap items-end justify-center px-2 sm:flex-nowrap">
       {
         MEMBERS.map((member, i) => (
-          <a
-            href={`/members/${member.slug}/`}
-            aria-label={member.name}
-            class="hero-member block shrink-0 transition-transform duration-300 hover:-translate-y-2 sm:-mx-4"
-            style={`--i: ${i}`}
-          >
+          <div class="hero-member shrink-0 sm:-mx-4" style={`--i: ${i}`}>
             <Image
               src={member.image}
               alt={member.name}
               widths={[240, 480, 720]}
               sizes="(min-width: 640px) 26vw, 35vw"
               loading="eager"
-              data-art={member.slug}
               class="h-[44vw] w-auto sm:h-[min(52dvh,26vw)]"
             />
-          </a>
+          </div>
         ))
       }
     </div>

@@ -1,6 +1,6 @@
 // メンバーの立ち絵を、クリックした場所から個別ページへ拡大しながら移す。
 //
-// 立ち絵は同じページに複数回出る(トップの整列とカード)ので、名前を固定で付けると重複する。
+// カードはトップと一覧の両方にあり、名前を固定で付けると遷移の途中で重複しうる。
 // クリックされた 1 枚にだけ view-transition-name を付ける。
 import type { TransitionBeforePreparationEvent, TransitionBeforeSwapEvent } from 'astro:transitions/client';
 
