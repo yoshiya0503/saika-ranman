@@ -1,7 +1,7 @@
 # ローカル開発・動作確認用。
 # DB は使い捨て: volume を持たないので down でデータごと消える。
 #   DB だけ:   docker compose up -d db        (go run / go test をホストで回すとき)
-#   全部:      docker compose up --build      (http://localhost:8090)
+#   全部:      docker compose up --build      (http://localhost:8090、管理画面は /admin/)
 #
 # ホストから DB に繋ぐとき:
 #   DATABASE_URL=postgres://postgres:postgres@localhost:5439/saika?sslmode=disable
@@ -27,6 +27,8 @@ services:
     build: .
     environment:
       DATABASE_URL: postgres://postgres:postgres@db:5432/saika?sslmode=disable
+      # 手元でだけ使う。Discord なしで管理画面に入れる
+      ADMIN_DEV_LOGIN: "1"
     ports:
       - "8090:8080"
     depends_on:

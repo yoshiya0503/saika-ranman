@@ -7,6 +7,10 @@ dist/
 .DS_Store
 .idea/
 npm-debug.log*
+*.tsbuildinfo
+
+# 管理画面からアップロードされた画像(手元の開発用サーバーの保存先)
+apps/server/uploads/
 
 # チームの絵素材(立ち絵、ロゴ)はリポジトリに入れない(手元にだけ置く)
 apps/web/src/assets/members/

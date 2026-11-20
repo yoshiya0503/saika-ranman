@@ -2,35 +2,18 @@ package oshi
 
 import (
 	"context"
-	"os"
 	"reflect"
 	"testing"
 	"time"
 
-	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
-	"gorm.io/gorm/logger"
+
+	"github.com/yoshiya0503/saika-ranman/apps/server/internal/dbtest"
 )
 
-// openTestDB は空のテスト用 DB を返す。TEST_DATABASE_URL がなければテストを飛ばす。
 func openTestDB(t *testing.T) *gorm.DB {
 	t.Helper()
-	url := os.Getenv("TEST_DATABASE_URL")
-	if url == "" {
-		t.Skip("TEST_DATABASE_URL is not set")
-	}
-
-	db, err := gorm.Open(postgres.Open(url), &gorm.Config{Logger: logger.Default.LogMode(logger.Silent)})
-	if err != nil {
-		t.Fatal(err)
-	}
-	if err := db.AutoMigrate(Models()...); err != nil {
-		t.Fatal(err)
-	}
-	if err := db.Exec("TRUNCATE oshi_comments, rounds, teams RESTART IDENTITY CASCADE").Error; err != nil {
-		t.Fatal(err)
-	}
-	return db
+	return dbtest.Open(t)
 }
 
 type fixture struct {
