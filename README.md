@@ -1,6 +1,6 @@
 # 彩華爛漫 公式サイト
 
-わいたまりーぐ参加チーム「彩華爛漫」の公式サイト。 https://saika-ranman.com
+チーム「彩華爛漫」の公式サイト。 https://saika-ranman.com
 
 ## 構成
 
