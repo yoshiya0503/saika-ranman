@@ -1,47 +1,11 @@
 ---
-import XFollowButton from './XFollowButton.astro';
-import { NAV_ITEMS, SITE_NAME, X_HANDLE } from '../consts';
+import XIcon from './XIcon.astro';
+import { SITE_NAME, X_URL } from '../consts';
 ---
 
-<footer class="border-t border-gold/30 bg-ink">
-  <div class="mx-auto grid max-w-6xl gap-10 px-4 py-12 md:grid-cols-2">
-    <div>
-      <p class="font-serif text-2xl font-bold tracking-[0.2em] text-gold">{SITE_NAME}</p>
-      <ul class="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm text-paper/70">
-        {
-          NAV_ITEMS.map((item) => (
-            <li>
-              <a href={item.href} class="hover:text-gold">
-                {item.label}
-              </a>
-            </li>
-          ))
-        }
-      </ul>
-      <div class="mt-8">
-        <XFollowButton />
-      </div>
-    </div>
-
-    <div>
-      <p class="text-xs tracking-[0.4em] text-gold">OFFICIAL X</p>
-      {/* X 側の都合で表示されないことがある。そのときは下のリンクだけが残る。 */}
-      <div class="mt-4 max-h-96 overflow-y-auto" data-x-embed>
-        <a
-          class="twitter-timeline text-sm text-paper/70 underline hover:text-gold"
-          data-theme="dark"
-          data-lang="ja"
-          data-dnt="true"
-          data-height="384"
-          data-chrome="noheader nofooter noborders transparent"
-          href={`https://twitter.com/${X_HANDLE}`}
-        >
-          公式Xのポストを見る
-        </a>
-      </div>
-    </div>
-  </div>
-  <p class="border-t border-gold/15 px-4 py-4 text-center text-xs text-paper/60">
-    &copy; {new Date().getFullYear()} {SITE_NAME}
-  </p>
+<footer class="flex items-center justify-center gap-4 border-t border-gold/30 bg-ink px-4 py-8 text-xs text-paper/60">
+  <p>&copy; {new Date().getFullYear()} {SITE_NAME}</p>
+  <a href={X_URL} target="_blank" rel="noopener noreferrer" aria-label="公式X" class="transition-colors hover:text-gold">
+    <XIcon class="size-3.5" />
+  </a>
 </footer>

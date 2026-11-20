@@ -3,7 +3,6 @@ import { Image } from 'astro:assets';
 import Layout from '../layouts/Layout.astro';
 import SectionHeading from '../components/SectionHeading.astro';
 import MemberCard from '../components/MemberCard.astro';
-import XPosts from '../components/XPosts.astro';
 import { MEMBERS } from '../data/members';
 import { SITE_NAME } from '../consts';
 ---
@@ -60,6 +59,4 @@ import { SITE_NAME } from '../consts';
       {MEMBERS.map((member) => <MemberCard member={member} />)}
     </div>
   </section>
-
-  <XPosts />
 </Layout>
