@@ -1,0 +1,14 @@
+---
+interface Props {
+  en: string;
+  title: string;
+}
+
+const { en, title } = Astro.props;
+---
+
+<div class="reveal">
+  <p class="text-xs tracking-[0.4em] text-gold">{en}</p>
+  <h2 class="mt-2 font-serif text-3xl font-bold">{title}</h2>
+  <div class="mt-4 h-px w-24 bg-crimson-bright"></div>
+</div>

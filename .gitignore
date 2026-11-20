@@ -7,3 +7,6 @@ dist/
 .DS_Store
 .idea/
 npm-debug.log*
+
+# メンバーの立ち絵はリポジトリに入れない(手元にだけ置く)
+apps/web/src/assets/members/

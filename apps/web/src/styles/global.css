@@ -21,3 +21,31 @@
     font-family: var(--font-sans);
   }
 }
+
+/* トップの登場アニメーション */
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 2rem;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-title {
+    animation: rise 0.8s ease-out both;
+  }
+
+  .hero-member {
+    animation: rise 0.7s ease-out both;
+    animation-delay: calc(0.3s + var(--i) * 0.1s);
+  }
+
+  /* スクロールで画面に入ったときにふわっと出す。未対応のブラウザでは最初から表示される。 */
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 45%;
+    }
+  }
+}

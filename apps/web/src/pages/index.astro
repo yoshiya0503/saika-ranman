@@ -1,17 +1,62 @@
 ---
+import { Image } from 'astro:assets';
 import Layout from '../layouts/Layout.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import MemberCard from '../components/MemberCard.astro';
+import { MEMBERS } from '../data/members';
 import { SITE_NAME } from '../consts';
 ---
 
 <Layout>
-  <section
-    class="relative flex min-h-[70dvh] items-center justify-center overflow-hidden bg-gradient-to-b from-crimson via-ink to-ink-deep px-4 text-center"
-  >
-    <div>
+  <section class="relative overflow-hidden bg-gradient-to-b from-crimson via-ink to-ink-deep">
+    <div class="hero-title relative z-10 px-4 pt-16 text-center sm:pt-24">
       <p class="text-xs tracking-[0.5em] text-gold-soft">Y-TAMA LEAGUE</p>
-      <h1 class="mt-6 font-serif text-6xl font-bold tracking-[0.3em] text-paper sm:text-8xl">{SITE_NAME}</h1>
+      <h1 class="mt-6 indent-[0.2em] font-serif text-5xl font-bold tracking-[0.2em] text-paper drop-shadow-lg sm:indent-[0.3em] sm:text-8xl sm:tracking-[0.3em]">
+        {SITE_NAME}
+      </h1>
       <div class="mx-auto mt-8 h-px w-40 bg-gold"></div>
-      <p class="mt-8 text-sm text-paper/70">公式サイト準備中</p>
+    </div>
+
+    <div class="relative mx-auto mt-8 flex max-w-6xl flex-wrap items-end justify-center px-2 sm:flex-nowrap">
+      {
+        MEMBERS.map((member, i) => (
+          <a
+            href={`/members/${member.slug}/`}
+            aria-label={member.name}
+            class="hero-member block shrink-0 transition-transform duration-300 hover:-translate-y-2 sm:-mx-4"
+            style={`--i: ${i}`}
+          >
+            <Image
+              src={member.image}
+              alt={member.name}
+              widths={[240, 480, 720]}
+              sizes="(min-width: 640px) 26vw, 35vw"
+              loading="eager"
+              class="h-[44vw] w-auto sm:h-[min(52dvh,26vw)]"
+            />
+          </a>
+        ))
+      }
+    </div>
+    <div class="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-ink-deep to-transparent"></div>
+  </section>
+
+  <section class="mx-auto max-w-6xl px-4 py-20">
+    <SectionHeading en="NEWS" title="ニュース" />
+    <p class="reveal mt-8 text-paper/70">準備中です。</p>
+  </section>
+
+  <section class="bg-ink">
+    <div class="mx-auto max-w-6xl px-4 py-20">
+      <SectionHeading en="NEXT LIVE" title="次の配信" />
+      <p class="reveal mt-8 text-paper/70">準備中です。</p>
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-6xl px-4 py-20">
+    <SectionHeading en="MEMBER" title="メンバー" />
+    <div class="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+      {MEMBERS.map((member) => <MemberCard member={member} />)}
     </div>
   </section>
 </Layout>
