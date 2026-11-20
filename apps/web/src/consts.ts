@@ -9,3 +9,6 @@ export const NAV_ITEMS = [
   { href: '/streams/', label: '配信ポータル', en: 'STREAMS' },
   { href: '/schedule/', label: 'スケジュール', en: 'SCHEDULE' },
 ] as const;
+
+export const X_HANDLE = '_SaikaRanman_';
+export const X_URL = `https://x.com/${X_HANDLE}`;

@@ -1,0 +1,14 @@
+---
+import XIcon from './XIcon.astro';
+import { X_HANDLE, X_URL } from '../consts';
+---
+
+<a
+  href={X_URL}
+  target="_blank"
+  rel="noopener noreferrer"
+  class="inline-flex items-center gap-2 border border-gold/60 px-5 py-2 text-sm text-gold transition-colors hover:bg-gold hover:text-ink-deep"
+>
+  <XIcon />
+  <span>@{X_HANDLE} をフォロー</span>
+</a>

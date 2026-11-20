@@ -1,5 +1,6 @@
 ---
-import { NAV_ITEMS, SITE_NAME } from '../consts';
+import XIcon from './XIcon.astro';
+import { NAV_ITEMS, SITE_NAME, X_URL } from '../consts';
 
 const path = Astro.url.pathname;
 const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
@@ -9,7 +10,7 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWi
   <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-8 gap-y-2 px-4 py-3">
     <a href="/" class="font-serif text-2xl font-bold tracking-[0.2em] text-gold">{SITE_NAME}</a>
     <nav aria-label="メインメニュー">
-      <ul class="flex flex-wrap gap-x-5 gap-y-1 text-sm">
+      <ul class="flex flex-wrap items-center gap-x-5 gap-y-1 text-sm">
         {
           NAV_ITEMS.map((item) => (
             <li>
@@ -23,6 +24,17 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWi
             </li>
           ))
         }
+        <li>
+          <a
+            href={X_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="公式X"
+            class="block py-1 transition-colors hover:text-gold"
+          >
+            <XIcon />
+          </a>
+        </li>
       </ul>
     </nav>
   </div>

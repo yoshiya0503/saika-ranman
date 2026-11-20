@@ -21,6 +21,13 @@
     background-color: var(--color-ink-deep);
     color: var(--color-paper);
     font-family: var(--font-sans);
+    /* サイト専用のマウスカーソル(仮の絵柄)。数字は矢印の先端の位置。 */
+    cursor: url('/cursors/default.svg') 4 2, auto;
+  }
+
+  a,
+  button {
+    cursor: url('/cursors/pointer.svg') 4 2, pointer;
   }
 }
 

@@ -3,7 +3,7 @@ import '../styles/global.css';
 import { ClientRouter } from 'astro:transitions';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import { SITE_NAME, SITE_DESCRIPTION } from '../consts';
+import { SITE_NAME, SITE_DESCRIPTION, X_HANDLE } from '../consts';
 
 interface Props {
   title?: string;
@@ -30,9 +30,11 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content={`@${X_HANDLE}`} />
     <ClientRouter />
     <script>
       import '../scripts/art-transition';
+      import '../scripts/x-widgets';
     </script>
   </head>
   <body class="flex min-h-dvh flex-col">
