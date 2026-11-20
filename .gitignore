@@ -12,3 +12,4 @@ npm-debug.log*
 apps/web/src/assets/members/
 apps/web/src/assets/logo.webp
 apps/web/public/favicon.png
+apps/web/public/cursors/
