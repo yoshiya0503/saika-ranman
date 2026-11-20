@@ -1,34 +1,29 @@
 import _ from "lodash";
-import { Suspense, useCallback } from "react";
+import { useCallback } from "react";
 import { useNavigate } from "react-router-dom";
+import { useSuspenseQuery } from "@tanstack/react-query";
 import ActionButton from "@/components/ActionButton";
 import Form from "@/components/Form";
-import Loading from "@/components/Loading";
 import SaveDialog from "@/components/SaveDialog";
 import Table from "@/components/Table";
 import { form, columns } from "@/config";
 import useDialog from "@/hooks/useDialog";
-import useLoad from "@/hooks/useLoad";
 import Layout from "@/layouts/Layout";
-import { useStore } from "@/stores";
-import type { Member } from "@/stores/member";
+import { type Member, memberQueries, useCreateMember, useDestroyMember } from "@/queries/member";
 
 const MembersTable = () => {
   const navigate = useNavigate();
   const [isCreateOpen, openCreateDialog, closeCreateDialog] = useDialog();
   const [isDeleteOpen, openDeleteDialog, closeDeleteDialog, deleteData] = useDialog<Member>();
-  const listMembers = useStore((state) => state.listMembers);
-
-  useLoad("members", listMembers);
-  const members = useStore((state) => state.members) ?? [];
-  const createMember = useStore((state) => state.createMember);
-  const destroyMember = useStore((state) => state.destroyMember);
+  const { data: members } = useSuspenseQuery(memberQueries.list());
+  const createMember = useCreateMember();
+  const destroyMember = useDestroyMember();
 
   const onCreate = useCallback(
     (data: Partial<Member>) => {
       // 新しいメンバーは、一覧のいちばん後ろに置く
       const last = _.max(_.map(members, "sort_order")) ?? 0;
-      createMember({ ...data, sort_order: last + 1, hero_order: last + 1 });
+      createMember.mutate({ ...data, sort_order: last + 1, hero_order: last + 1 });
       closeCreateDialog();
     },
     [createMember, closeCreateDialog, members],
@@ -58,7 +53,7 @@ const MembersTable = () => {
         open={isDeleteOpen}
         onClose={closeDeleteDialog}
         onDelete={() => {
-          if (deleteData) destroyMember(deleteData.id);
+          if (deleteData) destroyMember.mutate(deleteData.id);
         }}
       />
       <ActionButton onClick={() => openCreateDialog()} />
@@ -68,9 +63,7 @@ const MembersTable = () => {
 
 export const MembersPage = () => (
   <Layout title="メンバー">
-    <Suspense fallback={<Loading />}>
-      <MembersTable />
-    </Suspense>
+    <MembersTable />
   </Layout>
 );
 

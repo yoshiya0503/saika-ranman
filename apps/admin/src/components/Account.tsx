@@ -3,7 +3,7 @@ import Avatar from "@mui/material/Avatar";
 import Button from "@mui/material/Button";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
-import type { AdminUser } from "@/stores/adminUser";
+import type { AdminUser } from "@/queries/adminUser";
 
 type Props = {
   account: AdminUser;

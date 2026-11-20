@@ -2,8 +2,8 @@ import Avatar from "@mui/material/Avatar";
 import Box from "@mui/material/Box";
 import type { GridColDef } from "@mui/x-data-grid";
 import Status from "@/components/Status";
-import type { AdminUser } from "@/stores/adminUser";
-import type { Member } from "@/stores/member";
+import type { AdminUser } from "@/queries/adminUser";
+import type { Member } from "@/queries/member";
 
 export const columns = {
   members: (): GridColDef<Member>[] => [

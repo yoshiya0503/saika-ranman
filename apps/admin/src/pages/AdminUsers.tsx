@@ -1,25 +1,19 @@
-import _ from "lodash";
-import { Suspense, useCallback } from "react";
+import { useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import Alert from "@mui/material/Alert";
-import Loading from "@/components/Loading";
+import { useSuspenseQuery } from "@tanstack/react-query";
 import SaveDialog from "@/components/SaveDialog";
 import Table from "@/components/Table";
 import { columns } from "@/config";
 import useDialog from "@/hooks/useDialog";
-import useLoad from "@/hooks/useLoad";
 import Layout from "@/layouts/Layout";
-import { useStore } from "@/stores";
-import type { AdminUser } from "@/stores/adminUser";
+import { type AdminUser, adminUserQueries, useDestroyAdminUser } from "@/queries/adminUser";
 
 const AdminUsersTable = () => {
   const navigate = useNavigate();
   const [isDeleteOpen, openDeleteDialog, closeDeleteDialog, deleteData] = useDialog<AdminUser>();
-  const listAdminUsers = useStore((state) => state.listAdminUsers);
-
-  useLoad("adminUsers", listAdminUsers);
-  const adminUsers = useStore((state) => state.adminUsers) ?? [];
-  const destroyAdminUser = useStore((state) => state.destroyAdminUser);
+  const { data: adminUsers } = useSuspenseQuery(adminUserQueries.list());
+  const destroyAdminUser = useDestroyAdminUser();
 
   const onDetail = useCallback(
     (data?: AdminUser) => {
@@ -45,7 +39,7 @@ const AdminUsersTable = () => {
         open={isDeleteOpen}
         onClose={closeDeleteDialog}
         onDelete={() => {
-          if (deleteData) destroyAdminUser(deleteData.id);
+          if (deleteData) destroyAdminUser.mutate(deleteData.id);
         }}
       />
     </>
@@ -54,9 +48,7 @@ const AdminUsersTable = () => {
 
 export const AdminUsersPage = () => (
   <Layout title="管理者">
-    <Suspense fallback={<Loading />}>
-      <AdminUsersTable />
-    </Suspense>
+    <AdminUsersTable />
   </Layout>
 );
 

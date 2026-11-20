@@ -1,6 +1,6 @@
 import { useSearchParams } from "react-router-dom";
-import { useLoadOnce } from "@/hooks/useLoad";
-import { useStore } from "@/stores";
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { authQueries, useDevLogin } from "@/queries/authentication";
 
 // Discord から戻ってきたときに、ログインできなかった理由が status に入っている
 const reasons: Record<string, string> = {
@@ -11,21 +11,16 @@ const reasons: Record<string, string> = {
 
 export const useLogin = () => {
   const [params] = useSearchParams();
-  const getMe = useStore((state) => state.getMe);
-  const getAuthConfig = useStore((state) => state.getAuthConfig);
-  const devLogin = useStore((state) => state.devLogin);
-
-  useLoadOnce("me", getMe);
-  useLoadOnce("authConfig", getAuthConfig);
-  const me = useStore((state) => state.me);
-  const authConfig = useStore((state) => state.authConfig);
+  const { data: me } = useSuspenseQuery(authQueries.me());
+  const { data: authConfig } = useSuspenseQuery(authQueries.config());
+  const devLogin = useDevLogin();
 
   // Discord のログインは画面ごと Discord へ移る。戻り先はサーバーが決める
   const onDiscordLogin = () => {
     window.location.href = "/api/admin/v1/auth/discord";
   };
 
-  return { me, authConfig, reason: reasons[params.get("status") ?? ""], onDiscordLogin, onDevLogin: devLogin };
+  return { me, authConfig, reason: reasons[params.get("status") ?? ""], onDiscordLogin, onDevLogin: () => devLogin.mutate() };
 };
 
 export default useLogin;
