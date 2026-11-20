@@ -1,5 +1,7 @@
 ---
+import { Image } from 'astro:assets';
 import XIcon from './XIcon.astro';
+import logo from '../assets/logo.webp';
 import { NAV_ITEMS, SITE_NAME, X_URL } from '../consts';
 
 const path = Astro.url.pathname;
@@ -8,7 +10,10 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWi
 
 <header class="sticky top-0 z-50 border-b border-gold/30 bg-ink-deep/90 backdrop-blur">
   <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-8 gap-y-2 px-4 py-3">
-    <a href="/" class="font-serif text-2xl font-bold tracking-[0.2em] text-gold">{SITE_NAME}</a>
+    <a href="/" class="flex items-center gap-3 font-serif text-2xl font-bold tracking-[0.2em] text-gold">
+      <Image src={logo} alt="" width={80} height={80} loading="eager" class="size-10" />
+      <span>{SITE_NAME}</span>
+    </a>
     <nav aria-label="メインメニュー">
       <ul class="flex flex-wrap items-center gap-x-5 gap-y-1 text-sm">
         {

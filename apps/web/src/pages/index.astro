@@ -5,17 +5,26 @@ import SectionHeading from '../components/SectionHeading.astro';
 import MemberCard from '../components/MemberCard.astro';
 import { HERO_ORDER, MEMBERS } from '../data/members';
 import { SITE_NAME } from '../consts';
+import logo from '../assets/logo.webp';
 
 const heroMembers = HERO_ORDER.flatMap((slug) => MEMBERS.filter((member) => member.slug === slug));
 ---
 
 <Layout>
   <section class="relative overflow-hidden bg-gradient-to-b from-crimson via-ink to-ink-deep">
-    <div class="hero-title relative z-10 px-4 pt-16 text-center sm:pt-24">
-      <h1 class="indent-[0.2em] font-serif text-5xl font-bold tracking-[0.2em] text-paper drop-shadow-lg sm:indent-[0.3em] sm:text-8xl sm:tracking-[0.3em]">
+    <div class="hero-title relative z-10 px-4 pt-10 text-center sm:pt-14">
+      <Image
+        src={logo}
+        alt=""
+        widths={[224, 448]}
+        sizes="(min-width: 640px) 224px, 144px"
+        loading="eager"
+        class="mx-auto size-36 drop-shadow-xl sm:size-56"
+      />
+      <h1 class="mt-6 indent-[0.2em] font-serif text-5xl font-bold tracking-[0.2em] text-paper drop-shadow-lg sm:indent-[0.3em] sm:text-6xl sm:tracking-[0.3em]">
         {SITE_NAME}
       </h1>
-      <div class="mx-auto mt-8 h-px w-40 bg-gold"></div>
+      <div class="mx-auto mt-6 h-px w-40 bg-gold"></div>
     </div>
 
     <div class="relative mx-auto mt-8 flex max-w-6xl flex-wrap items-end justify-center px-2 sm:flex-nowrap">
@@ -28,7 +37,7 @@ const heroMembers = HERO_ORDER.flatMap((slug) => MEMBERS.filter((member) => memb
               widths={[240, 480, 720]}
               sizes="(min-width: 640px) 26vw, 35vw"
               loading="eager"
-              class="h-[44vw] w-auto sm:h-[min(52dvh,26vw)]"
+              class="h-[44vw] w-auto sm:h-[min(44dvh,26vw)]"
             />
           </div>
         ))
