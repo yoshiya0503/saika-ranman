@@ -16,6 +16,8 @@ func Register(app *fiber.App, cfg *config.Config) {
 	teams := handlers.NewTeamHandler()
 	rounds := handlers.NewRoundHandler()
 	oshiComments := handlers.NewOshiCommentHandler()
+	news := handlers.NewNewsHandler()
+	events := handlers.NewEventHandler()
 
 	public := app.Group("/admin/v1")
 	public.Get("/auth/config", auth.Config)
@@ -59,4 +61,18 @@ func Register(app *fiber.App, cfg *config.Config) {
 
 	admin.Get("/oshi-comments", oshiComments.List)
 	admin.Delete("/oshi-comments/:id", oshiComments.Delete)
+
+	admin.Get("/news", news.List)
+	admin.Get("/news/:id", news.Get)
+	admin.Post("/news", news.Create)
+	admin.Put("/news/:id", news.Update)
+	admin.Delete("/news/:id", news.Delete)
+	admin.Post("/news/:id/image", news.UploadImage)
+	admin.Delete("/news/:id/image", news.DeleteImage)
+
+	admin.Get("/events", events.List)
+	admin.Get("/events/:id", events.Get)
+	admin.Post("/events", events.Create)
+	admin.Put("/events/:id", events.Update)
+	admin.Delete("/events/:id", events.Delete)
 }

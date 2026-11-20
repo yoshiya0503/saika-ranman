@@ -40,6 +40,7 @@ func TestSchemaMatchesModels(t *testing.T) {
 	allModels := []any{
 		&models.Member{}, &models.MemberImage{}, &models.Admin{}, &models.Session{},
 		&models.Team{}, &models.Round{}, &models.OshiComment{},
+		&models.News{}, &models.Event{},
 	}
 	require.NoError(t, dry.AutoMigrate(allModels...))
 

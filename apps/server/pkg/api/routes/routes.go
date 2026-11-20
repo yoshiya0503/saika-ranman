@@ -12,4 +12,7 @@ func Register(app *fiber.App) {
 
 	api.Get("/members", handlers.ListMembers)
 	api.Get("/oshi/thanks", handlers.OshiThanks)
+	api.Get("/news", handlers.ListNews)
+	api.Get("/news/:id", handlers.GetNews)
+	api.Get("/events", handlers.ListEvents)
 }

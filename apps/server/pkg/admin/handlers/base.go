@@ -107,6 +107,27 @@ func deleteByID[T any](c fiber.Ctx, id uint) error {
 	return nil
 }
 
+// setImage は id の行の画像列 column を url にし (空なら NULL)、それまでのファイル current を消して、書き込み後の行を返す。
+// DB に書けなければ新しいファイルの方を消す。
+func setImage[T any](c fiber.Ctx, id uint, column string, current *string, url string) (T, error) {
+	var value any
+	if url != "" {
+		value = url
+	}
+	rows := gorm.G[T](appctx.From(c).DB()).Where("id = ?", id)
+	if _, err := rows.Update(c.Context(), column, value); err != nil {
+		if url != "" {
+			deleteImage(c, url)
+		}
+		var zero T
+		return zero, err
+	}
+	if current != nil && *current != "" {
+		deleteImage(c, *current)
+	}
+	return rows.First(c.Context())
+}
+
 // deleteImage は使われなくなった画像を消す。消せなくても操作自体は成功として扱い、ログにだけ残す。
 func deleteImage(c fiber.Ctx, url string) {
 	if err := appctx.From(c).Storage().Delete(c.Context(), url); err != nil {
