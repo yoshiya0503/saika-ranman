@@ -22,13 +22,26 @@ npm run check    # 型チェック
 npm run build    # apps/web/dist に出力
 ```
 
-サーバーを動かすとき(ビルド済みの `apps/web/dist` を配信する):
+API を使うページ(推しコメ Thanks など)を手元で動かすときは、DB とサーバーも起動する:
+
+```
+docker compose up -d db                       # PostgreSQL(ホスト側は 5439 番)
+cd apps/server
+export DATABASE_URL='postgres://postgres:postgres@localhost:5439/saika?sslmode=disable'
+go run . seed-sample                          # 画面確認用の架空のデータを入れる
+PORT=8090 go run .                            # http://localhost:8090
+```
+
+`npm run dev` のサイトは、`/api` へのアクセスを `localhost:8090` のサーバーへ流す。
+
+テスト:
 
 ```
 cd apps/server
-go run .         # http://localhost:8080
-go test ./...
+TEST_DATABASE_URL='postgres://postgres:postgres@localhost:5439/saika_test?sslmode=disable' go test -p 1 ./...
 ```
+
+`TEST_DATABASE_URL` がないと、DB を使うテストは skip される。
 
 ## デプロイ
 

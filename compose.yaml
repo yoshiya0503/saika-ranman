@@ -1,0 +1,34 @@
+# ローカル開発・動作確認用。
+# DB は使い捨て: volume を持たないので down でデータごと消える。
+#   DB だけ:   docker compose up -d db        (go run / go test をホストで回すとき)
+#   全部:      docker compose up --build      (http://localhost:8090)
+#
+# ホストから DB に繋ぐとき:
+#   DATABASE_URL=postgres://postgres:postgres@localhost:5439/saika?sslmode=disable
+#   TEST_DATABASE_URL=postgres://postgres:postgres@localhost:5439/saika_test?sslmode=disable
+services:
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: saika
+    ports:
+      # 他のプロジェクトの Postgres とぶつからないよう、ホスト側は 5439 にする
+      - "5439:5432"
+    volumes:
+      - ./deploy/initdb:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+  app:
+    build: .
+    environment:
+      DATABASE_URL: postgres://postgres:postgres@db:5432/saika?sslmode=disable
+    ports:
+      - "8090:8080"
+    depends_on:
+      db:
+        condition: service_healthy

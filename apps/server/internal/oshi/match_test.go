@@ -4,16 +4,16 @@ import "testing"
 
 func TestMatchTeam(t *testing.T) {
 	teams := []Team{
-		{ID: "saika", Phrase: "彩華推し"},
-		{ID: "dolphin", Phrase: "ドルパラ推し"},
-		{ID: "unset", Phrase: ""},
+		{Slug: "saika", Phrase: "彩華推し"},
+		{Slug: "dolphin", Phrase: "ドルパラ推し"},
+		{Slug: "unset", Phrase: ""},
 	}
 
 	tests := []struct {
-		name   string
-		text   string
-		wantID string
-		wantOK bool
+		name     string
+		text     string
+		wantSlug string
+		wantOK   bool
 	}{
 		{"phrase only", "彩華推し", "saika", true},
 		{"text before and after the phrase", "今日も彩華推しです！🌸", "saika", true},
@@ -28,8 +28,8 @@ func TestMatchTeam(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			got, ok := MatchTeam(tt.text, teams)
-			if ok != tt.wantOK || got.ID != tt.wantID {
-				t.Errorf("MatchTeam(%q) = (%q, %v), want (%q, %v)", tt.text, got.ID, ok, tt.wantID, tt.wantOK)
+			if ok != tt.wantOK || got.Slug != tt.wantSlug {
+				t.Errorf("MatchTeam(%q) = (%q, %v), want (%q, %v)", tt.text, got.Slug, ok, tt.wantSlug, tt.wantOK)
 			}
 		})
 	}
@@ -37,12 +37,12 @@ func TestMatchTeam(t *testing.T) {
 
 func TestMatchTeamPrefersLongerPhraseAtSamePosition(t *testing.T) {
 	teams := []Team{
-		{ID: "short", Phrase: "彩華"},
-		{ID: "long", Phrase: "彩華推し"},
+		{Slug: "short", Phrase: "彩華"},
+		{Slug: "long", Phrase: "彩華推し"},
 	}
 
 	got, ok := MatchTeam("彩華推し", teams)
-	if !ok || got.ID != "long" {
-		t.Errorf("MatchTeam = (%q, %v), want (%q, true)", got.ID, ok, "long")
+	if !ok || got.Slug != "long" {
+		t.Errorf("MatchTeam = (%q, %v), want (%q, true)", got.Slug, ok, "long")
 	}
 }

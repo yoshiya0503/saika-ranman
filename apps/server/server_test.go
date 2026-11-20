@@ -1,6 +1,8 @@
 package main
 
 import (
+	"context"
+	"encoding/json"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -8,6 +10,9 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/yoshiya0503/saika-ranman/apps/server/internal/db"
+	"github.com/yoshiya0503/saika-ranman/apps/server/internal/oshi"
 )
 
 func newTestSite(t *testing.T) string {
@@ -97,4 +102,54 @@ func TestRedirectsWWWToCanonicalHost(t *testing.T) {
 	if got, want := res.Header.Get("Location"), "https://example.com/news/?a=1"; got != want {
 		t.Errorf("Location = %q, want %q", got, want)
 	}
+}
+
+func TestAPI(t *testing.T) {
+	url := os.Getenv("TEST_DATABASE_URL")
+	if url == "" {
+		t.Skip("TEST_DATABASE_URL is not set")
+	}
+	conn, err := db.Open(url)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := conn.Exec("TRUNCATE oshi_comments, rounds, teams RESTART IDENTITY CASCADE").Error; err != nil {
+		t.Fatal(err)
+	}
+	if err := oshi.SeedSample(context.Background(), conn); err != nil {
+		t.Fatal(err)
+	}
+	cfg := Config{StaticDir: newTestSite(t), Oshi: oshi.NewStore(conn)}
+
+	t.Run("thanks returns the latest season as JSON", func(t *testing.T) {
+		res, body := get(t, cfg, "example.com", "/api/oshi/thanks")
+		if res.StatusCode != http.StatusOK {
+			t.Fatalf("status = %d, body = %s", res.StatusCode, body)
+		}
+		var summary oshi.Summary
+		if err := json.Unmarshal([]byte(body), &summary); err != nil {
+			t.Fatalf("response is not JSON: %v\n%s", err, body)
+		}
+		if summary.Season != 1 || len(summary.Rounds) != 3 || len(summary.Top) != oshi.TopSupporterCount {
+			t.Errorf("season = %d, rounds = %d, top = %d; want 1, 3, %d",
+				summary.Season, len(summary.Rounds), len(summary.Top), oshi.TopSupporterCount)
+		}
+		if summary.Rounds[0].Round != 3 {
+			t.Errorf("first round = %d, want the newest (3)", summary.Rounds[0].Round)
+		}
+	})
+
+	t.Run("a season with no rounds returns empty lists, not null", func(t *testing.T) {
+		_, body := get(t, cfg, "example.com", "/api/oshi/thanks?season=99")
+		if !strings.Contains(body, `"rounds":[]`) || !strings.Contains(body, `"top":[]`) {
+			t.Errorf("body = %s, want empty rounds and top arrays", body)
+		}
+	})
+
+	t.Run("unknown API path is a plain 404, not the site's 404 page", func(t *testing.T) {
+		res, body := get(t, cfg, "example.com", "/api/nope")
+		if res.StatusCode != http.StatusNotFound || strings.Contains(body, "not found") {
+			t.Errorf("status = %d, body = %q; want 404 without the HTML page", res.StatusCode, body)
+		}
+	})
 }

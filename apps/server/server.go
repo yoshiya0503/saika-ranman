@@ -7,6 +7,8 @@ import (
 	"github.com/gofiber/fiber/v3"
 	"github.com/gofiber/fiber/v3/middleware/compress"
 	"github.com/gofiber/fiber/v3/middleware/static"
+
+	"github.com/yoshiya0503/saika-ranman/apps/server/internal/oshi"
 )
 
 // Config はサーバーの設定。
@@ -15,6 +17,8 @@ type Config struct {
 	StaticDir string
 	// CanonicalHost を指定すると、www. 付きのアクセスをこのホストへ転送する。
 	CanonicalHost string
+	// Oshi は推しコメの保存先。nil のときは推しコメの API を出さない。
+	Oshi *oshi.Store
 }
 
 // hashedAssetPrefix 以下のファイル名には Astro がハッシュを入れるので、長期キャッシュしてよい。
@@ -33,6 +37,16 @@ func NewApp(cfg Config) *fiber.App {
 	}
 
 	app.Use(compress.New())
+
+	api := app.Group("/api")
+	if cfg.Oshi != nil {
+		oshi.RegisterRoutes(api, cfg.Oshi)
+	}
+	// 存在しない API は、サイトの 404 ページではなく素の 404 を返す。
+	api.Use(func(c fiber.Ctx) error {
+		return c.SendStatus(fiber.StatusNotFound)
+	})
+
 	app.Use(static.New(cfg.StaticDir, static.Config{
 		ModifyResponse: func(c fiber.Ctx) error {
 			if strings.HasPrefix(c.Path(), hashedAssetPrefix) {
