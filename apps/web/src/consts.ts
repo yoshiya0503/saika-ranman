@@ -8,6 +8,7 @@ export const NAV_ITEMS = [
   { href: '/events/', label: 'イベント', en: 'EVENT' },
   { href: '/streams/', label: '配信ポータル', en: 'STREAMS' },
   { href: '/schedule/', label: 'スケジュール', en: 'SCHEDULE' },
+  { href: '/oshi-thanks/', label: '推しコメ', en: 'THANKS' },
 ] as const;
 
 export const X_HANDLE = '_SaikaRanman_';

@@ -8,9 +8,9 @@ const latestFirst = [...rounds].sort((a, b) => b.round - a.round);
 
 // 名前が増えても流れる速さが変わらないよう、行数から 1 周の時間を決める。
 const NAMES_PER_LINE = 3;
-const SECONDS_PER_LINE = 1.4;
+const SECONDS_PER_LINE = 0.6;
 const lines = latestFirst.reduce((sum, r) => sum + Math.ceil(r.names.length / NAMES_PER_LINE) + 4, top.length + 12);
-const duration = Math.max(30, Math.round(lines * SECONDS_PER_LINE));
+const duration = Math.max(15, Math.round(lines * SECONDS_PER_LINE));
 ---
 
 <Layout title="推しコメ Thanks" description={`${SITE_NAME}を推しコメで応援してくださった皆さま`}>
