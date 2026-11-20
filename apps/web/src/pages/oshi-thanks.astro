@@ -1,0 +1,100 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { OSHI_SAMPLE } from '../data/oshi';
+import { SITE_NAME } from '../consts';
+
+const { rounds, top } = OSHI_SAMPLE;
+const latestFirst = [...rounds].sort((a, b) => b.round - a.round);
+
+// 名前が増えても流れる速さが変わらないよう、行数から 1 周の時間を決める。
+const NAMES_PER_LINE = 3;
+const SECONDS_PER_LINE = 1.4;
+const lines = latestFirst.reduce((sum, r) => sum + Math.ceil(r.names.length / NAMES_PER_LINE) + 4, top.length + 12);
+const duration = Math.max(30, Math.round(lines * SECONDS_PER_LINE));
+---
+
+<Layout title="推しコメ Thanks" description={`${SITE_NAME}を推しコメで応援してくださった皆さま`}>
+  <section class="credits" aria-label="推しコメしてくださった皆さま">
+    <div class="credits-roll text-center" style={`--duration: ${duration}s`}>
+      <p class="text-xs tracking-[0.5em] text-gold">SPECIAL THANKS</p>
+      <h1 class="mt-4 font-serif text-4xl font-bold tracking-[0.2em]">推しコメ Thanks</h1>
+      <p class="mt-6 text-sm leading-loose text-paper/70">
+        {SITE_NAME}を応援してくださった皆さま<br />ありがとうございます
+      </p>
+
+      {
+        top.length > 0 && (
+          <div class="mt-24">
+            <p class="text-xs tracking-[0.4em] text-gold">たくさん応援してくださった皆さま</p>
+            <ul class="mt-6 space-y-3 font-serif text-xl">
+              {top.map((supporter) => (
+                <li>
+                  {supporter.name}
+                  <span class="ml-3 text-xs text-gold-soft">{supporter.count}節</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )
+      }
+
+      {
+        latestFirst.map((round) => (
+          <div class="mt-24">
+            <p class="font-serif text-lg tracking-[0.4em] text-gold">第{round.round}節</p>
+            <div class="mx-auto mt-3 h-px w-16 bg-crimson-bright" />
+            <ul class="mx-auto mt-8 grid max-w-3xl grid-cols-2 gap-x-6 gap-y-3 px-4 sm:grid-cols-3">
+              {round.names.map((name) => (
+                <li class="truncate">{name}</li>
+              ))}
+            </ul>
+          </div>
+        ))
+      }
+
+      <p class="mt-32 font-serif text-2xl tracking-[0.3em] text-gold">{SITE_NAME}</p>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .credits {
+    position: relative;
+    height: calc(100dvh - 10rem);
+    min-height: 24rem;
+    overflow: hidden;
+    /* 上下の端で名前がふわっと消えるようにする */
+    mask-image: linear-gradient(transparent, black 12%, black 88%, transparent);
+  }
+
+  .credits-roll {
+    padding-block: 4rem;
+  }
+
+  @keyframes roll {
+    from {
+      transform: translateY(calc(100dvh - 10rem));
+    }
+    to {
+      transform: translateY(-100%);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .credits-roll {
+      animation: roll var(--duration) linear infinite;
+    }
+
+    /* 名前を探しやすいよう、カーソルを乗せている間は止める */
+    .credits:hover .credits-roll {
+      animation-play-state: paused;
+    }
+  }
+
+  /* 動きを減らす設定の人には流さず、自分でスクロールして読めるようにする */
+  @media (prefers-reduced-motion: reduce) {
+    .credits {
+      overflow-y: auto;
+    }
+  }
+</style>
