@@ -54,10 +54,12 @@ type ChatMessage struct {
 
 // ImportResult は取り込みの結果。
 type ImportResult struct {
+	// Total は、渡されたコメントの数。
+	Total int `json:"total"`
 	// Matched は、どこかのチームへの推しコメと判定されたコメントの数。
-	Matched int
+	Matched int `json:"matched"`
 	// Recorded は、その人のその節の推しコメとして新しく採用された数。
-	Recorded int
+	Recorded int `json:"recorded"`
 }
 
 // ImportOshiComments はチャットのコメントから推しコメを拾い、節の集計に加える。
@@ -70,7 +72,7 @@ func ImportOshiComments(ctx context.Context, db *gorm.DB, roundID uint, messages
 		return ImportResult{}, fmt.Errorf("load teams: %w", err)
 	}
 
-	var result ImportResult
+	result := ImportResult{Total: len(messages)}
 	err := db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
 		for _, message := range messages {
 			team, ok := MatchTeam(message.Text, teams)

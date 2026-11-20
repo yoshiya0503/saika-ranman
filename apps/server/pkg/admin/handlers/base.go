@@ -8,6 +8,7 @@ import (
 	"log/slog"
 
 	"github.com/gofiber/fiber/v3"
+	"gorm.io/gorm"
 
 	"saika-ranman/server/pkg/fiberx/appctx"
 	"saika-ranman/server/pkg/fiberx/validation"
@@ -77,6 +78,33 @@ func (h *BaseHandler) SaveImage(c fiber.Ctx) (string, error) {
 	}
 	body := io.LimitReader(io.MultiReader(bytes.NewReader(head), f), maxBytes)
 	return ctx.Storage().Save(c.Context(), name, contentType, body)
+}
+
+// replaceWritable は id の行の、書ける列 (models.XWritable) を input の内容で全部置き換え、書き込み後の行を返す。
+// 選んだ列はゼロ値 (空文字、0、false) も書く。行がなければ gorm.ErrRecordNotFound。
+func replaceWritable[T any](c fiber.Ctx, id uint, writable []string, input *T) (T, error) {
+	db := appctx.From(c).DB()
+	var model T
+	result := db.Model(&model).Where("id = ?", id).Select(writable).Updates(input)
+	if result.Error != nil {
+		return model, result.Error
+	}
+	if result.RowsAffected == 0 {
+		return model, gorm.ErrRecordNotFound
+	}
+	return gorm.G[T](db).Where("id = ?", id).First(c.Context())
+}
+
+// deleteByID は id の行を消す。行がなければ gorm.ErrRecordNotFound。
+func deleteByID[T any](c fiber.Ctx, id uint) error {
+	n, err := gorm.G[T](appctx.From(c).DB()).Where("id = ?", id).Delete(c.Context())
+	if err != nil {
+		return err
+	}
+	if n == 0 {
+		return gorm.ErrRecordNotFound
+	}
+	return nil
 }
 
 // deleteImage は使われなくなった画像を消す。消せなくても操作自体は成功として扱い、ログにだけ残す。

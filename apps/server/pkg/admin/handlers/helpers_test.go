@@ -73,6 +73,20 @@ type multipartBody struct {
 	contentType string
 }
 
+// fileUpload は、ファイル 1 つのアップロード (multipart の file) の本文。
+func fileUpload(t *testing.T, name string, content []byte) *multipartBody {
+	t.Helper()
+	body := &multipartBody{}
+	w := multipart.NewWriter(&body.buf)
+	part, err := w.CreateFormFile("file", name)
+	require.NoError(t, err)
+	_, err = part.Write(content)
+	require.NoError(t, err)
+	require.NoError(t, w.Close())
+	body.contentType = w.FormDataContentType()
+	return body
+}
+
 // imageUpload は画像のアップロード (multipart の file) の本文。
 func imageUpload(t *testing.T, content []byte) *multipartBody {
 	t.Helper()

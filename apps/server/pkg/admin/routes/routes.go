@@ -13,6 +13,9 @@ func Register(app *fiber.App, cfg *config.Config) {
 	auth := handlers.NewAuthHandler()
 	admins := handlers.NewAdminHandler()
 	members := handlers.NewMemberHandler()
+	teams := handlers.NewTeamHandler()
+	rounds := handlers.NewRoundHandler()
+	oshiComments := handlers.NewOshiCommentHandler()
 
 	public := app.Group("/admin/v1")
 	public.Get("/auth/config", auth.Config)
@@ -40,4 +43,20 @@ func Register(app *fiber.App, cfg *config.Config) {
 	// /members/:id/images/:image_id より先に登録する
 	admin.Put("/members/:id/images/order", members.ReorderImages)
 	admin.Delete("/members/:id/images/:image_id", members.DeleteImage)
+
+	admin.Get("/teams", teams.List)
+	admin.Get("/teams/:id", teams.Get)
+	admin.Post("/teams", teams.Create)
+	admin.Put("/teams/:id", teams.Update)
+	admin.Delete("/teams/:id", teams.Delete)
+
+	admin.Get("/rounds", rounds.List)
+	admin.Get("/rounds/:id", rounds.Get)
+	admin.Post("/rounds", rounds.Create)
+	admin.Put("/rounds/:id", rounds.Update)
+	admin.Delete("/rounds/:id", rounds.Delete)
+	admin.Post("/rounds/:id/comments/import", rounds.ImportComments)
+
+	admin.Get("/oshi-comments", oshiComments.List)
+	admin.Delete("/oshi-comments/:id", oshiComments.Delete)
 }

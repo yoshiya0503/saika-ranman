@@ -4,7 +4,6 @@ import (
 	"strings"
 
 	"github.com/samber/lo"
-	"gorm.io/gorm"
 )
 
 // MemberDetail は「誕生日|6月7日」のような、見出しと内容の 1 行。
@@ -43,26 +42,6 @@ type Member struct {
 	// 立ち絵。並び順どおり。1 枚目を一覧のカードやトップに使う。
 	// 画像の API (/members/:id/images) でだけ変わり、メンバーを消すと一緒に消える
 	Images []MemberImage `gorm:"constraint:OnDelete:CASCADE" json:"images"`
-}
-
-// MemberImage はメンバーの立ち絵 1 枚。
-type MemberImage struct {
-	Model
-	MemberID uint   `gorm:"not null;<-:create;index" json:"member_id"`
-	Image    string `gorm:"not null" json:"image"`
-	// メンバーの中での並び順。小さいほうが先
-	SortOrder int `gorm:"not null" json:"sort_order"`
-}
-
-// MemberImageOrder は立ち絵の並べ替えの入力 (PUT /members/:id/images/order)。並べたい順の ID を全部送る。
-type MemberImageOrder struct {
-	IDs []uint `json:"ids" validate:"required,min=1,unique"`
-}
-
-// WithImages は立ち絵を並び順で一緒に読む。
-func WithImages(db gorm.PreloadBuilder) error {
-	db.Order("sort_order, id")
-	return nil
 }
 
 // MemberWritable は管理画面から書ける列。更新はこの列だけを、ゼロ値 (空文字、空の一覧) も含めて書く。

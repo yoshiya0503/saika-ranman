@@ -92,7 +92,7 @@ func TestImportCountsOnlyOshiComments(t *testing.T) {
 		msg("c", "キャロル", "彩華爛漫推し", 4),
 	)
 
-	if want := (services.ImportResult{Matched: 2, Recorded: 2}); result != want {
+	if want := (services.ImportResult{Total: 4, Matched: 2, Recorded: 2}); result != want {
 		t.Errorf("result = %+v, want %+v", result, want)
 	}
 	got := mustSummarize(t, f.db, 1).Rounds
