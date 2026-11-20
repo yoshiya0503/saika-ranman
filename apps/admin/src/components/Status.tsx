@@ -16,6 +16,10 @@ const labels: Record<string, { label: string; color: "default" | "success" | "wa
   draft: { label: "下書き", color: "default" },
   scheduled: { label: "予約", color: "warning" },
   published: { label: "公開中", color: "success" },
+  // 配信の状態
+  live: { label: "配信中", color: "error" },
+  upcoming: { label: "配信予定", color: "warning" },
+  archive: { label: "終了・動画", color: "default" },
   // 予定の種類
   match: { label: "リーグ戦", color: "primary" },
   stream: { label: "配信", color: "default" },

@@ -3,6 +3,7 @@ import EventIcon from "@mui/icons-material/EventRounded";
 import FavoriteIcon from "@mui/icons-material/FavoriteRounded";
 import FlagIcon from "@mui/icons-material/FlagRounded";
 import GroupsIcon from "@mui/icons-material/GroupsRounded";
+import LiveTvIcon from "@mui/icons-material/LiveTvRounded";
 import PersonIcon from "@mui/icons-material/PersonRounded";
 import SupervisedUserCircleIcon from "@mui/icons-material/SupervisedUserCircleRounded";
 import type { AdminRole } from "@/types/common";
@@ -21,6 +22,7 @@ export const menu = {
     { title: "メンバー", href: "/members", icon: PersonIcon },
     { title: "ニュース", href: "/news", icon: ArticleIcon },
     { title: "予定", href: "/events", icon: EventIcon },
+    { title: "配信", href: "/streams", icon: LiveTvIcon },
   ] as MenuItem[],
   // 推しコメの集計
   oshiMenus: [

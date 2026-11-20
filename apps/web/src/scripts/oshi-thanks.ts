@@ -1,5 +1,5 @@
 // 推しコメのまとめをサーバーから受け取り、推しコメ Thanks のページに並べる。
-// 受け取る形は apps/server/internal/oshi の Summary と同じ。
+// 受け取る形は apps/server/pkg/services の OshiSummary と同じ。
 interface OshiSummary {
   season: number;
   /** 新しい節が先 */

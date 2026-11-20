@@ -1,11 +1,49 @@
 ---
+// 配信ポータル。配信の状態は分単位で変わるので、ページを作るときには埋め込まず、
+// 開いたときにサーバーから受け取って並べる(scripts/streams.ts)。ここにあるのは枠と、1 本ぶんの型だけ。
 import Layout from '../layouts/Layout.astro';
 import PageHeading from '../components/PageHeading.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+
+const sections = [
+  { status: 'live', en: 'ON AIR', title: '配信中' },
+  { status: 'upcoming', en: 'UPCOMING', title: '配信予定' },
+  { status: 'archive', en: 'ARCHIVE', title: '最近の配信・動画' },
+];
 ---
 
 <Layout title="配信ポータル">
   <PageHeading en="STREAMS" title="配信ポータル" />
-  <div class="mx-auto max-w-6xl px-4 pb-24">
-    <p class="text-paper/70">準備中です。</p>
+  <div class="mx-auto max-w-6xl px-4 pb-24" data-streams>
+    {
+      sections.map((section) => (
+        <section class="mb-16" data-section={section.status} hidden>
+          <SectionHeading en={section.en} title={section.title} />
+          <ul class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3" data-slot="list" />
+        </section>
+      ))
+    }
+    <p class="text-paper/70" data-slot="empty" hidden>いまお届けできる配信はありません。</p>
+
+    <template data-template="stream">
+      <li>
+        <a data-field="link" target="_blank" rel="noopener noreferrer" class="group block">
+          <div class="relative aspect-video overflow-hidden rounded-sm border border-gold/25 bg-ink transition-colors group-hover:border-gold">
+            <img data-field="thumbnail" alt="" loading="lazy" class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+            <span data-field="live" hidden class="absolute top-2 left-2 rounded-sm bg-crimson-bright px-2 py-0.5 text-[11px] font-bold tracking-widest text-paper">LIVE</span>
+          </div>
+          <p class="mt-3 flex items-center gap-2 text-xs tracking-wider text-gold-soft">
+            <span data-field="color" class="size-2 shrink-0 rounded-full"></span>
+            <span data-field="member"></span>
+            <span data-field="time" class="ml-auto shrink-0 text-paper/60"></span>
+          </p>
+          <p data-field="title" class="mt-1 line-clamp-2 leading-relaxed transition-colors group-hover:text-gold-soft"></p>
+        </a>
+      </li>
+    </template>
   </div>
 </Layout>
+
+<script>
+  import '../scripts/streams';
+</script>

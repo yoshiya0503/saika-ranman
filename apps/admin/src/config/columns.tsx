@@ -8,6 +8,7 @@ import type { Event } from "@/queries/event";
 import type { Member } from "@/queries/member";
 import type { News } from "@/queries/news";
 import type { OshiComment, Round, Team } from "@/queries/oshi";
+import type { Stream } from "@/queries/stream";
 
 export const columns = {
   members: (): GridColDef<Member>[] => [
@@ -106,5 +107,14 @@ export const columns = {
     { headerName: "名前", field: "author_name", flex: 1.4 },
     { headerName: "チャンネル ID", field: "author_channel_id", flex: 1.6 },
     { headerName: "コメントした時刻", field: "commented_at", flex: 1.2 },
+  ],
+  streams: (): GridColDef<Stream>[] => [
+    { headerName: "", field: "thumbnail_url", flex: 0.6, sortable: false, renderCell: (params) => <Thumbnail url={params.value} /> },
+    { headerName: "状態", field: "status", flex: 0.7, renderCell: (params) => <Status type={params.value} /> },
+    { headerName: "メンバー", field: "member", flex: 1, valueGetter: (_value, row) => row.member?.name ?? "" },
+    { headerName: "タイトル", field: "title", flex: 3 },
+    { headerName: "配信予定", field: "scheduled_at", flex: 1.1 },
+    { headerName: "開始", field: "started_at", flex: 1.1 },
+    { headerName: "公開", field: "published_at", flex: 1.1 },
   ],
 };

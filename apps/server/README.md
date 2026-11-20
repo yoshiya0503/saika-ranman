@@ -49,7 +49,7 @@ server/
     ├── models/       # GORM モデル = API のリクエスト / レスポンス。主語がそのモデル 1 つの処理はメソッドに置く
     ├── api/          # サイト向け (/api/v1) の handlers + routes。誰でも読める
     ├── admin/        # 管理画面向け (/admin/v1) の handlers + routes
-    └── services/     # 複数のモデルをまたぐ手続きや外部との接続 (fiber 非依存): 画像の保存先、Discord、ログインの記録、推しコメの集計
+    └── services/     # 複数のモデルをまたぐ手続きや外部との接続 (fiber 非依存): 画像の保存先、Discord、ログインの記録、推しコメの集計と CSV、YouTube と配信の取り直し
 ```
 
 ## 規約
@@ -82,3 +82,17 @@ Discord の確認が通っても、管理画面に入れるのは「有効」な
 | `ADMIN_OWNER_DISCORD_IDS` | 最初のオーナーにする人の Discord ユーザー ID (カンマ区切り) |
 | `ADMIN_URL` | 管理画面の URL (既定 `/admin/`)。手元で `npm run dev:admin` を使うときは `http://localhost:3000/admin/` |
 | `ADMIN_DEV_LOGIN` | `true` で、Discord なしでオーナーとして入れる「開発用ログイン」を出す。`APP_ENV=development` の外では起動を止める |
+
+## 配信ポータル
+
+メンバーのリンクに入っている YouTube のチャンネルから、配信中・配信予定・終わった配信と動画を取り、`streams` に写す。
+起動したときと、そのあと `streams_sync_interval` (既定 5 分) ごとに取り直す。管理画面の「配信」から、いますぐ取り直すこともできる。
+
+| 環境変数 | 内容 |
+|---|---|
+| `YOUTUBE_API_KEY` | YouTube Data API v3 のキー。無ければ取らない (配信ポータルは空で出る) |
+| `STREAMS_SYNC_INTERVAL` | 取りにいく間隔 (既定 `5m`)。`0` で定期的には取らない |
+| `STREAMS_PER_MEMBER` | メンバー 1 人につき、新しいほうから何本を持つか (既定 25、最大 50) |
+
+検索 API (1 回 100 ユニット) は使わず、チャンネル → 投稿の一覧 → 動画の詳細 (それぞれ 1 ユニット) の順に取る。
+メンバー 5 人を 5 分おきに取って、1 日 4,300 ユニットほど (無料枠は 1 日 10,000 ユニット)。

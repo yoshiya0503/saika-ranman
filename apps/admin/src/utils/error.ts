@@ -14,6 +14,7 @@ const messages: Record<string, string> = {
   "another team is already marked as own": "「このサイトのチーム」にできるのは 1 チームだけです",
   "referenced record not found": "ほかのデータから使われているため、できません(チームや節は、推しコメが残っていると削除できません)",
   "csv is empty": "CSV が空です",
+  "youtube api key is not configured": "YouTube の API キーが設定されていません(サーバーの設定 youtube_api_key)",
 };
 
 const statuses: Record<number, string> = {

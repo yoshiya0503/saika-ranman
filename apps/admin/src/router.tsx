@@ -14,6 +14,7 @@ import TeamDetail from "@/pages/TeamDetail";
 import Rounds from "@/pages/Rounds";
 import RoundDetail from "@/pages/RoundDetail";
 import OshiComments from "@/pages/OshiComments";
+import Streams from "@/pages/Streams";
 
 // ログインの確認は Layout がする(未ログインなら /authentication へ送る)
 const Component = () => (
@@ -26,6 +27,7 @@ const Component = () => (
     <Route path="/news/:id" element={<NewsDetail />} />
     <Route path="/events" element={<Events />} />
     <Route path="/events/:id" element={<EventDetail />} />
+    <Route path="/streams" element={<Streams />} />
     <Route path="/teams" element={<Teams />} />
     <Route path="/teams/:id" element={<TeamDetail />} />
     <Route path="/rounds" element={<Rounds />} />
