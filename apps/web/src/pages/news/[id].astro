@@ -3,16 +3,15 @@ import Layout from '../../layouts/Layout.astro';
 import { formatDate } from '../../data/api';
 import { getNews, type News } from '../../data/news';
 
+// どの URL のページを作るかだけを決める。中身はここで渡さず、下で取り直す
+// (開発中、ここの結果はサーバーを起動している間ずっと使い回されるので、渡すと編集が反映されない)。
 export async function getStaticPaths() {
   const news = await getNews();
-  return news.map((item) => ({ params: { id: String(item.id) }, props: { news: item } }));
+  return news.map((item) => ({ params: { id: String(item.id) } }));
 }
 
-interface Props {
-  news: News;
-}
-
-const { news } = Astro.props;
+const all = await getNews();
+const news = all.find((item) => String(item.id) === Astro.params.id) as News;
 ---
 
 <Layout title={news.title}>
