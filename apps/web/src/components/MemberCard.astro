@@ -15,7 +15,7 @@ const { member } = Astro.props;
   style={`--member: ${member.color}`}
 >
   <div class="absolute inset-0 bg-[radial-gradient(circle_at_50%_30%,color-mix(in_srgb,var(--member)_35%,transparent),transparent_70%)]"></div>
-  <div class="absolute inset-0" transition:name={`art-${member.slug}`}>
+  <div class="absolute inset-0" data-art={member.slug}>
     <Image
       src={member.image}
       alt={member.name}

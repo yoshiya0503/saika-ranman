@@ -16,6 +16,8 @@
 
 @layer base {
   html {
+    /* 短いページでスクロールバーが消えても、横幅が変わって画面がずれないようにする */
+    scrollbar-gutter: stable;
     background-color: var(--color-ink-deep);
     color: var(--color-paper);
     font-family: var(--font-sans);

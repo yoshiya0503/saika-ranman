@@ -25,7 +25,7 @@ const links = [
   >
     <div class="relative flex justify-center">
       <div class="absolute inset-0 bg-[radial-gradient(circle_at_50%_40%,color-mix(in_srgb,var(--member)_40%,transparent),transparent_65%)]"></div>
-      <div class="relative" transition:name={`art-${member.slug}`}>
+      <div class="relative" data-art-detail style={`view-transition-name: art-${member.slug}`}>
         <Image
           src={member.image}
           alt={member.name}
