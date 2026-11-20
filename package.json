@@ -4,8 +4,9 @@
   "workspaces": ["apps/*"],
   "scripts": {
     "dev": "npm run dev --workspace web",
-    "build": "npm run build --workspace web",
+    "dev:admin": "npm run dev --workspace admin",
+    "build": "npm run build --workspace web --workspace admin",
     "preview": "npm run preview --workspace web",
-    "check": "npm run check --workspace web"
+    "check": "npm run check --workspace web --workspace admin"
   }
 }

@@ -1,0 +1,121 @@
+import type { RegisterOptions } from "react-hook-form";
+
+export type FormType = {
+  key: string;
+  label: string;
+  type: "id" | "text" | "multiline" | "number" | "select" | "list";
+  // 新しく作るときの初期値
+  value: unknown;
+  rules?: RegisterOptions;
+  options?: { label: string; value: string | number }[];
+  helperText?: string;
+  disabled?: boolean;
+  // 12 分割のうち何列ぶん使うか
+  size?: number;
+  rows?: number;
+  // type が list のときの、1 行ぶんの項目
+  items?: FormType[];
+};
+
+const required = { required: "入力してください" };
+
+const slug: FormType = {
+  key: "slug",
+  label: "URL用の名前",
+  value: "",
+  type: "text",
+  rules: { ...required, pattern: { value: /^[a-z0-9]+(-[a-z0-9]+)*$/, message: "半角の英小文字、数字、ハイフンで入力してください" } },
+  helperText: "ページのURLになります(/members/この名前/)",
+  size: 6,
+};
+
+export const form = {
+  // メンバーの追加(残りの項目は、追加したあと詳細画面で入れる)
+  members: (): FormType[] => [
+    { key: "name", label: "名前", value: "", type: "text", rules: required, size: 6 },
+    slug,
+    { key: "title", label: "二つ名", value: "", type: "text", size: 6 },
+  ],
+  member: (): FormType[] => [
+    { key: "id", label: "ID", value: 0, type: "id", disabled: true, size: 2 },
+    { key: "name", label: "名前", value: "", type: "text", rules: required, size: 5 },
+    { key: "title", label: "二つ名", value: "", type: "text", size: 5 },
+    slug,
+    {
+      key: "color",
+      label: "メンバーカラー",
+      value: "",
+      type: "text",
+      rules: { pattern: { value: /^#[0-9a-fA-F]{6}$/, message: "#E72323 の形で入力してください" } },
+      helperText: "例: #E72323",
+      size: 2,
+    },
+    { key: "sort_order", label: "一覧での並び順", value: 0, type: "number", helperText: "小さいほうが先", size: 2 },
+    { key: "hero_order", label: "トップでの並び順", value: 0, type: "number", helperText: "小さいほうが左", size: 2 },
+    { key: "profile", label: "自己紹介", value: "", type: "multiline", rows: 5, size: 12 },
+    {
+      key: "details",
+      label: "詳細",
+      value: [],
+      type: "list",
+      size: 12,
+      items: [
+        { key: "label", label: "見出し(例: 誕生日)", value: "", type: "text", size: 4 },
+        { key: "value", label: "内容(例: 6月7日)", value: "", type: "text", size: 8 },
+      ],
+    },
+    {
+      key: "links",
+      label: "リンク",
+      value: [],
+      type: "list",
+      size: 12,
+      items: [
+        {
+          key: "kind",
+          label: "種類",
+          value: "youtube",
+          type: "select",
+          options: [
+            { label: "YouTube", value: "youtube" },
+            { label: "X", value: "x" },
+            { label: "ライドリ", value: "raidori" },
+            { label: "BOOTH", value: "booth" },
+            { label: "その他", value: "other" },
+          ],
+          size: 2,
+        },
+        { key: "url", label: "URL", value: "", type: "text", size: 7 },
+        { key: "label", label: "表示名(その他のとき)", value: "", type: "text", size: 3 },
+      ],
+    },
+  ],
+  adminUser: (): FormType[] => [
+    { key: "id", label: "ID", value: 0, type: "id", disabled: true, size: 2 },
+    { key: "name", label: "名前(Discord)", value: "", type: "text", disabled: true, size: 5 },
+    { key: "discord_id", label: "Discord ID", value: "", type: "text", disabled: true, size: 5 },
+    {
+      key: "role",
+      label: "権限",
+      value: "editor",
+      type: "select",
+      options: [
+        { label: "オーナー(管理者の承認もできる)", value: "owner" },
+        { label: "編集者", value: "editor" },
+      ],
+      size: 6,
+    },
+    {
+      key: "status",
+      label: "状態",
+      value: "pending",
+      type: "select",
+      options: [
+        { label: "承認待ち(入れない)", value: "pending" },
+        { label: "有効(入れる)", value: "active" },
+        { label: "停止中(入れない)", value: "suspended" },
+      ],
+      size: 6,
+    },
+  ],
+};
