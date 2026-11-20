@@ -1,5 +1,5 @@
 import _ from "lodash";
-import { Suspense } from "react";
+import { Fragment, Suspense } from "react";
 import { Navigate, useLocation } from "react-router-dom";
 import Box from "@mui/material/Box";
 import Divider from "@mui/material/Divider";
@@ -36,7 +36,11 @@ const Layout = (props: Props) => {
     return <Navigate to="/authentication" replace />;
   }
 
-  const items = _.filter(menu.systemMenus, (item) => !item.role || item.role === me.role);
+  // 権限のないメニューは出さない。中身が空になった区切りも出さない
+  const groups = _.reject(
+    _.map([menu.siteMenus, menu.oshiMenus, menu.systemMenus], (items) => _.filter(items, (item) => !item.role || item.role === me.role)),
+    _.isEmpty,
+  );
 
   return (
     <Box sx={{ display: "flex" }}>
@@ -45,8 +49,12 @@ const Layout = (props: Props) => {
           <Logo />
           <Account account={me} onLogout={() => logout.mutate()} />
         </Stack>
-        <Divider variant="middle" sx={{ mb: 1 }} />
-        <Navigation items={items} />
+        {_.map(groups, (items) => (
+          <Fragment key={items[0].href}>
+            <Divider variant="middle" sx={{ my: 1 }} />
+            <Navigation items={items} />
+          </Fragment>
+        ))}
       </Sidebar>
       <Box component="main" sx={{ flexGrow: 1, minWidth: 0, p: 4 }}>
         <Typography variant="h5" fontWeight={700} gutterBottom>

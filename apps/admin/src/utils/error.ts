@@ -11,6 +11,9 @@ const messages: Record<string, string> = {
   "cannot change your own role or status": "自分自身の権限や状態は変えられません",
   "cannot delete yourself": "自分自身は削除できません",
   "invalid request body": "入力の形式が正しくありません",
+  "another team is already marked as own": "「このサイトのチーム」にできるのは 1 チームだけです",
+  "referenced record not found": "ほかのデータから使われているため、できません(チームや節は、推しコメが残っていると削除できません)",
+  "csv is empty": "CSV が空です",
 };
 
 const statuses: Record<number, string> = {
@@ -32,6 +35,15 @@ const fields: Record<string, string> = {
   kind: "リンクの種類",
   url: "リンクのURL",
   role: "権限",
+  phrase: "推しコメの文言",
+  season: "シーズン",
+  number: "第何節",
+  stream_url: "本配信の URL",
+  body: "本文",
+  published_at: "公開日時",
+  description: "説明",
+  starts_at: "開始日時",
+  ends_at: "終了日時",
   status: "状態",
 };
 
@@ -40,6 +52,8 @@ const reasons: Record<string, string> = {
   slug: "半角の英小文字、数字、ハイフンで入力してください",
   color: "#E72323 の形で入力してください",
   http_url: "https:// から始まる URL を入力してください",
+  "gt=0": "1 以上の数を入力してください",
+  "gtfield=StartsAt": "開始日時より後にしてください",
 };
 
 // describeError は、失敗の理由を画面に出す 1 文にする。
@@ -56,5 +70,11 @@ export const describeError = (e: unknown): string => {
     }).join(" / ");
   }
   if (_.isString(data?.error) && messages[data.error]) return messages[data.error];
+  // CSV の取り込みの失敗は、何行目かが付いてくる (csv line 7: commented_at is not a time)
+  const csvLine = _.isString(data?.error) ? /^csv line (\d+): (.*)$/.exec(data.error) : null;
+  if (csvLine) return `CSV の ${csvLine[1]} 行目を読めません(${csvLine[2]})。何も取り込んでいません。`;
+  if (_.isString(data?.error) && _.startsWith(data.error, "csv is missing columns")) {
+    return `CSV に必要な列がありません(${data.error.replace("csv is missing columns: ", "")})`;
+  }
   return statuses[e.response.status] ?? (_.isString(data?.error) ? data.error : e.response.statusText);
 };

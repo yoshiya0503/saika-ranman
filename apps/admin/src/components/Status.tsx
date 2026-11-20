@@ -12,6 +12,14 @@ const labels: Record<string, { label: string; color: "default" | "success" | "wa
   // 管理者の権限
   owner: { label: "オーナー", color: "primary" },
   editor: { label: "編集者", color: "default" },
+  // ニュースの状態
+  draft: { label: "下書き", color: "default" },
+  scheduled: { label: "予約", color: "warning" },
+  published: { label: "公開中", color: "success" },
+  // 予定の種類
+  match: { label: "リーグ戦", color: "primary" },
+  stream: { label: "配信", color: "default" },
+  event: { label: "イベント", color: "warning" },
 };
 
 export const Status = (props: Props) => {

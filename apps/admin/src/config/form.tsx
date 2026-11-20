@@ -3,7 +3,7 @@ import type { RegisterOptions } from "react-hook-form";
 export type FormType = {
   key: string;
   label: string;
-  type: "id" | "text" | "multiline" | "number" | "select" | "list";
+  type: "id" | "text" | "multiline" | "number" | "select" | "switch" | "datetime" | "list";
   // 新しく作るときの初期値
   value: unknown;
   rules?: RegisterOptions;
@@ -28,6 +28,12 @@ const slug: FormType = {
   helperText: "ページのURLになります(/members/この名前/)",
   size: 6,
 };
+
+const eventKinds = [
+  { label: "リーグ戦", value: "match" },
+  { label: "配信", value: "stream" },
+  { label: "イベント", value: "event" },
+];
 
 export const form = {
   // メンバーの追加(残りの項目は、追加したあと詳細画面で入れる)
@@ -117,5 +123,54 @@ export const form = {
       ],
       size: 6,
     },
+  ],
+  // ニュースの追加 (本文や公開日時、画像は、追加したあとの編集画面で入れる。追加した時点では下書き)
+  newsCreate: (): FormType[] => [{ key: "title", label: "タイトル", value: "", type: "text", rules: required, size: 12 }],
+  news: (): FormType[] => [
+    { key: "id", label: "ID", value: 0, type: "id", disabled: true, size: 2 },
+    { key: "title", label: "タイトル", value: "", type: "text", rules: required, size: 6 },
+    {
+      key: "published_at",
+      label: "公開日時",
+      value: null,
+      type: "datetime",
+      helperText: "空なら下書き。未来の日時なら、その時刻にサイトに出ます",
+      size: 4,
+    },
+    { key: "body", label: "本文", value: "", type: "multiline", rows: 12, size: 12 },
+  ],
+  events: (): FormType[] => [
+    { key: "kind", label: "種類", value: "stream", type: "select", options: eventKinds, size: 4 },
+    { key: "title", label: "タイトル", value: "", type: "text", rules: required, size: 8 },
+    { key: "starts_at", label: "開始日時", value: null, type: "datetime", rules: required, size: 6 },
+    { key: "ends_at", label: "終了日時", value: null, type: "datetime", helperText: "決まっていなければ空のまま", size: 6 },
+  ],
+  event: (): FormType[] => [
+    { key: "id", label: "ID", value: 0, type: "id", disabled: true, size: 2 },
+    { key: "kind", label: "種類", value: "stream", type: "select", options: eventKinds, size: 3 },
+    { key: "title", label: "タイトル", value: "", type: "text", rules: required, size: 7 },
+    { key: "starts_at", label: "開始日時", value: null, type: "datetime", rules: required, size: 4 },
+    { key: "ends_at", label: "終了日時", value: null, type: "datetime", helperText: "決まっていなければ空のまま", size: 4 },
+    { key: "url", label: "配信・告知の URL", value: "", type: "text", size: 12 },
+    { key: "description", label: "説明", value: "", type: "multiline", rows: 5, size: 12 },
+  ],
+  team: (): FormType[] => [
+    { key: "name", label: "チーム名", value: "", type: "text", rules: required, size: 6 },
+    { ...slug, helperText: "チームを見分ける名前(半角の英小文字、数字、ハイフン)" },
+    {
+      key: "phrase",
+      label: "推しコメの文言",
+      value: "",
+      type: "text",
+      rules: required,
+      helperText: "コメントにこの文言がそのまま含まれていれば、このチームへの推しコメと数えます(例: 彩華推し)",
+      size: 8,
+    },
+    { key: "is_own", label: "このサイトのチーム", value: false, type: "switch", size: 4 },
+  ],
+  round: (): FormType[] => [
+    { key: "season", label: "シーズン", value: 1, type: "number", rules: required, size: 3 },
+    { key: "number", label: "第何節", value: 1, type: "number", rules: required, size: 3 },
+    { key: "stream_url", label: "本配信の URL", value: "", type: "text", size: 6 },
   ],
 };
