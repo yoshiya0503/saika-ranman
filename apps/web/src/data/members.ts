@@ -17,6 +17,12 @@ export interface MemberLink {
   url: string;
 }
 
+export interface MemberImage {
+  id: number;
+  /** 画像の URL */
+  image: string;
+}
+
 export interface Member {
   /** URL に使う名前。/members/<slug>/ */
   slug: string;
@@ -27,8 +33,8 @@ export interface Member {
   profile: string;
   /** メンバーカラー。カードや個別ページの差し色に使う。未入力なら空 */
   color: string;
-  /** 立ち絵の URL。未登録なら null */
-  image: string | null;
+  /** 立ち絵。並び順どおり。1 枚目を一覧のカードやトップに使う */
+  images: MemberImage[];
   details: MemberDetail[];
   links: MemberLink[];
   /** 一覧での並び順 */
@@ -59,6 +65,11 @@ export async function getMembers(): Promise<Member[]> {
 /** トップの整列の並び(左から)にする。 */
 export function inHeroOrder(members: Member[]): Member[] {
   return [...members].sort((a, b) => a.hero_order - b.hero_order);
+}
+
+/** 一覧のカードやトップに使う立ち絵(1 枚目)の URL。立ち絵が無ければ undefined。 */
+export function mainImage(member: Member): string | undefined {
+  return member.images[0]?.image;
 }
 
 /** 差し色。メンバーカラーが未入力なら金色にする。 */

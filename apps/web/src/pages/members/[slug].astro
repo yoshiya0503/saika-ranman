@@ -1,6 +1,7 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import MemberLinks from '../../components/MemberLinks.astro';
+import MemberSlider from '../../components/MemberSlider.astro';
 import { accentColor, getMembers, type Member } from '../../data/members';
 
 export async function getStaticPaths() {
@@ -22,13 +23,7 @@ const { member } = Astro.props;
   >
     <div class="relative flex min-h-[40dvh] justify-center">
       <div class="absolute inset-0 bg-[radial-gradient(circle_at_50%_40%,color-mix(in_srgb,var(--member)_40%,transparent),transparent_65%)]"></div>
-      <div class="relative" data-art-detail style={`view-transition-name: art-${member.slug}`}>
-        {
-          member.image && (
-            <img src={member.image} alt={member.name} loading="eager" class="max-h-[78dvh] w-auto object-contain" />
-          )
-        }
-      </div>
+      <MemberSlider member={member} />
     </div>
 
     <div>

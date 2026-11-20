@@ -36,6 +36,8 @@ func Register(app *fiber.App, cfg *config.Config) {
 	admin.Post("/members", members.Create)
 	admin.Put("/members/:id", members.Update)
 	admin.Delete("/members/:id", members.Delete)
-	admin.Post("/members/:id/image", members.UploadImage)
-	admin.Delete("/members/:id/image", members.DeleteImage)
+	admin.Post("/members/:id/images", members.UploadImage)
+	// /members/:id/images/:image_id より先に登録する
+	admin.Put("/members/:id/images/order", members.ReorderImages)
+	admin.Delete("/members/:id/images/:image_id", members.DeleteImage)
 }

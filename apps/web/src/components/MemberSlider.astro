@@ -1,0 +1,76 @@
+---
+// メンバーの立ち絵を、横にスライドして見せる。1 枚だけなら、ただの 1 枚絵になる。
+// 横スクロール(スワイプ)そのものはブラウザに任せ、矢印・点・自動送りだけをスクリプト(member-slider.ts)が足す。
+import type { Member } from '../data/members';
+
+interface Props {
+  member: Member;
+}
+
+const { member } = Astro.props;
+const images = member.images;
+const many = images.length > 1;
+---
+
+{
+  images.length > 0 && (
+    <div class="relative w-full" data-slider>
+      {/* 一覧のカードからの画面の切り替えで、カードの絵がこの枠へ動いてくる */}
+      <div data-art-detail style={`view-transition-name: art-${member.slug}`}>
+        <div
+          class="flex snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          data-slider-track
+          tabindex={many ? 0 : undefined}
+          aria-label={many ? `${member.name}の立ち絵(${images.length}枚)` : undefined}
+        >
+          {images.map((image, index) => (
+            <div class="flex w-full shrink-0 snap-center justify-center" data-slide>
+              <img
+                src={image.image}
+                alt={many ? `${member.name}(${index + 1}枚目)` : member.name}
+                loading={index === 0 ? 'eager' : 'lazy'}
+                class="max-h-[78dvh] max-w-full object-contain"
+              />
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {many && (
+        <>
+          <button
+            type="button"
+            data-slider-prev
+            aria-label="前の立ち絵"
+            class="absolute top-1/2 left-0 flex size-11 -translate-y-1/2 items-center justify-center rounded-full border border-gold/50 bg-ink-deep/60 text-gold backdrop-blur transition-colors hover:bg-gold hover:text-ink-deep"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-5"><path d="M15 5l-7 7 7 7" /></svg>
+          </button>
+          <button
+            type="button"
+            data-slider-next
+            aria-label="次の立ち絵"
+            class="absolute top-1/2 right-0 flex size-11 -translate-y-1/2 items-center justify-center rounded-full border border-gold/50 bg-ink-deep/60 text-gold backdrop-blur transition-colors hover:bg-gold hover:text-ink-deep"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-5"><path d="M9 5l7 7-7 7" /></svg>
+          </button>
+          <div class="mt-4 flex justify-center gap-2">
+            {images.map((_image, index) => (
+              <button
+                type="button"
+                data-slider-dot
+                aria-label={`${index + 1}枚目を表示`}
+                aria-current={index === 0 ? 'true' : undefined}
+                class="size-2.5 rounded-full bg-paper/25 transition-colors hover:bg-paper/60 aria-[current]:bg-gold"
+              />
+            ))}
+          </div>
+        </>
+      )}
+    </div>
+  )
+}
+
+<script>
+  import '../scripts/member-slider';
+</script>

@@ -2,13 +2,26 @@ import Avatar from "@mui/material/Avatar";
 import Box from "@mui/material/Box";
 import type { GridColDef } from "@mui/x-data-grid";
 import Status from "@/components/Status";
+import Thumbnail from "@/components/Thumbnail";
 import type { AdminUser } from "@/queries/adminUser";
 import type { Member } from "@/queries/member";
 
 export const columns = {
   members: (): GridColDef<Member>[] => [
     { headerName: "ID", field: "id", flex: 0.4 },
-    { headerName: "立ち絵", field: "image", flex: 0.8, sortable: false },
+    {
+      headerName: "立ち絵",
+      field: "images",
+      flex: 0.9,
+      sortable: false,
+      // 1 枚目(カードやトップに使う絵)と、枚数
+      renderCell: (params) => (
+        <Box sx={{ display: "flex", alignItems: "center", gap: 1, height: "100%" }}>
+          <Thumbnail url={params.row.images[0]?.image} />
+          {params.row.images.length > 1 && `${params.row.images.length}枚`}
+        </Box>
+      ),
+    },
     { headerName: "名前", field: "name", flex: 1.2 },
     { headerName: "二つ名", field: "title", flex: 1 },
     { headerName: "URL用の名前", field: "slug", flex: 1 },

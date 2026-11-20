@@ -1,11 +1,12 @@
 ---
-import { accentColor, type Member } from '../data/members';
+import { accentColor, mainImage, type Member } from '../data/members';
 
 interface Props {
   member: Member;
 }
 
 const { member } = Astro.props;
+const image = mainImage(member);
 ---
 
 <a
@@ -16,9 +17,9 @@ const { member } = Astro.props;
   <div class="absolute inset-0 bg-[radial-gradient(circle_at_50%_30%,color-mix(in_srgb,var(--member)_35%,transparent),transparent_70%)]"></div>
   <div class="absolute inset-0" data-art={member.slug}>
     {
-      member.image && (
+      image && (
         <img
-          src={member.image}
+          src={image}
           alt={member.name}
           loading="lazy"
           decoding="async"

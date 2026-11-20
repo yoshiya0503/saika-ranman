@@ -4,10 +4,10 @@ import { useParams } from "react-router-dom";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import Controller from "@/components/Controller";
 import Form from "@/components/Form";
-import ImageUpload from "@/components/ImageUpload";
+import ImageGallery from "@/components/ImageGallery";
 import { form } from "@/config";
 import Layout from "@/layouts/Layout";
-import { type Member, memberQueries, useDeleteMemberImage, useUpdateMember, useUploadMemberImage } from "@/queries/member";
+import { type Member, memberQueries, useDeleteMemberImage, useReorderMemberImages, useUpdateMember, useUploadMemberImage } from "@/queries/member";
 
 const MemberForm = () => {
   const id = _.toNumber(useParams().id);
@@ -15,6 +15,7 @@ const MemberForm = () => {
   const updateMember = useUpdateMember(id);
   const uploadMemberImage = useUploadMemberImage(id);
   const deleteMemberImage = useDeleteMemberImage(id);
+  const reorderMemberImages = useReorderMemberImages(id);
 
   // 失敗は通知に出るので、ここでは待つだけ
   const onUpload = (file: File) => uploadMemberImage.mutateAsync(file).then(_.noop, _.noop);
@@ -22,9 +23,14 @@ const MemberForm = () => {
   return (
     <>
       <Controller items={[{ id: "member", text: "保存", icon: <SaveIcon /> }]} />
-      <ImageUpload label="立ち絵を選ぶ" url={member.image ?? undefined} onUpload={onUpload} onDelete={() => deleteMemberImage.mutate()} />
-      {/* 立ち絵はフォームの外で差し替えるので渡さない(渡すと、差し替えたときに入力途中の内容が戻ってしまう) */}
-      <Form id="member" items={form.member()} data={_.omit(member, "image")} onSubmit={(data: Member) => updateMember.mutate(data)} />
+      <ImageGallery
+        images={member.images}
+        onUpload={onUpload}
+        onDelete={(imageId) => deleteMemberImage.mutate(imageId)}
+        onReorder={(ids) => reorderMemberImages.mutate(ids)}
+      />
+      {/* 立ち絵はフォームの外で変えるので渡さない(渡すと、変えたときに入力途中の内容が戻ってしまう) */}
+      <Form id="member" items={form.member()} data={_.omit(member, "images")} onSubmit={(data: Member) => updateMember.mutate(data)} />
     </>
   );
 };

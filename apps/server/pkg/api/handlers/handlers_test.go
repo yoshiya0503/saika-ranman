@@ -51,7 +51,7 @@ func TestListMembers(t *testing.T) {
 	assert.Equal(t, "明月之珠", members[0].Title)
 	assert.Equal(t, "youtube", members[0].Links[0].Kind)
 	assert.Contains(t, body, `"details":[]`)
-	assert.Contains(t, body, `"image":null`)
+	assert.Contains(t, body, `"images":[]`, "立ち絵が無ければ null ではなく []")
 }
 
 func TestSeedMembersKeepsEdits(t *testing.T) {

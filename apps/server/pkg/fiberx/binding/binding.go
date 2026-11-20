@@ -12,7 +12,7 @@ import (
 // Discord のログインで決まる管理者の列。GORM は非ゼロの値をそのまま INSERT / UPDATE するので、ここで落とす。
 var serverManaged = []string{
 	"id", "created_at", "updated_at",
-	"image",
+	"image", "images",
 	"discord_id", "avatar_url", "login_at",
 }
 

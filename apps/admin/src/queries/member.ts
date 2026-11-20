@@ -19,14 +19,21 @@ export interface MemberLink {
   url: string;
 }
 
+// 立ち絵 1 枚
+export interface MemberImage extends BaseModel {
+  member_id: number;
+  image: string;
+  sort_order: number;
+}
+
 export interface Member extends BaseModel {
   slug: string;
   name: string;
   title: string;
   profile: string;
   color: string;
-  // 立ち絵の URL。未登録なら null。画像の API でだけ変わる
-  image: string | null;
+  // 立ち絵。並び順どおり。1 枚目を一覧のカードやトップに使う。画像の API でだけ変わる
+  images: MemberImage[];
   details: MemberDetail[];
   links: MemberLink[];
   sort_order: number;
@@ -97,35 +104,48 @@ export const useDestroyMember = () => {
   });
 };
 
-export const useUploadMemberImage = (id: number) => {
+// 立ち絵の操作は、どれも操作後のメンバーを返す。
+// フォームの入力途中の内容を消さないよう、取得済みのメンバーは立ち絵だけ差し替える。
+const useImageMutation = <T,>(id: number, mutationFn: (input: T) => Promise<Member>, done: string, failed: string) => {
   const queryClient = useQueryClient();
   const { createMessage, createFailedMessage } = useMessage();
   return useMutation({
-    mutationFn: (image: File) => {
-      const data = new FormData();
-      data.append("file", image);
-      return axios.post<Member>(`/admin/v1/members/${id}/image`, data).then((r) => r.data);
-    },
+    mutationFn,
     onSuccess: (member) => {
-      // フォームの入力途中の内容を消さないよう、立ち絵の URL だけ差し替える
-      queryClient.setQueryData(keys.detail(id), (current: Member | undefined) => current && { ...current, image: member.image });
+      queryClient.setQueryData(keys.detail(id), (current: Member | undefined) => current && { ...current, images: member.images });
       queryClient.invalidateQueries({ queryKey: keys.list() });
-      createMessage({ status: "success", title: "立ち絵を差し替えました" });
+      createMessage({ status: "success", title: done });
     },
-    onError: (e) => createFailedMessage({ status: "error", title: "立ち絵のアップロードに失敗しました" }, e),
+    onError: (e) => createFailedMessage({ status: "error", title: failed }, e),
   });
 };
 
-export const useDeleteMemberImage = (id: number) => {
-  const queryClient = useQueryClient();
-  const { createMessage, createFailedMessage } = useMessage();
-  return useMutation({
-    mutationFn: () => axios.delete<Member>(`/admin/v1/members/${id}/image`).then((r) => r.data),
-    onSuccess: () => {
-      queryClient.setQueryData(keys.detail(id), (current: Member | undefined) => current && { ...current, image: null });
-      queryClient.invalidateQueries({ queryKey: keys.list() });
-      createMessage({ status: "success", title: "立ち絵を削除しました" });
+// 立ち絵を 1 枚、いちばん後ろに足す
+export const useUploadMemberImage = (id: number) =>
+  useImageMutation(
+    id,
+    (image: File) => {
+      const data = new FormData();
+      data.append("file", image);
+      return axios.post<Member>(`/admin/v1/members/${id}/images`, data).then((r) => r.data);
     },
-    onError: (e) => createFailedMessage({ status: "error", title: "立ち絵の削除に失敗しました" }, e),
-  });
-};
+    "立ち絵を追加しました",
+    "立ち絵のアップロードに失敗しました",
+  );
+
+export const useDeleteMemberImage = (id: number) =>
+  useImageMutation(
+    id,
+    (imageId: number) => axios.delete<Member>(`/admin/v1/members/${id}/images/${imageId}`).then((r) => r.data),
+    "立ち絵を削除しました",
+    "立ち絵の削除に失敗しました",
+  );
+
+// 立ち絵を、渡した ID の順に並べ替える
+export const useReorderMemberImages = (id: number) =>
+  useImageMutation(
+    id,
+    (ids: number[]) => axios.put<Member>(`/admin/v1/members/${id}/images/order`, { ids }).then((r) => r.data),
+    "立ち絵を並べ替えました",
+    "立ち絵の並べ替えに失敗しました",
+  );

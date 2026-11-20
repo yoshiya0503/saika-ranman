@@ -9,9 +9,9 @@ import (
 	"saika-ranman/server/pkg/models"
 )
 
-// ListMembers はメンバーを一覧の並び順で全員返す。
+// ListMembers はメンバーを一覧の並び順で、立ち絵と一緒に全員返す。
 func ListMembers(c fiber.Ctx) error {
-	members, err := gorm.G[models.Member](appctx.From(c).DB()).Order("sort_order, id").Find(c.Context())
+	members, err := gorm.G[models.Member](appctx.From(c).DB()).Preload("Images", models.WithImages).Order("sort_order, id").Find(c.Context())
 	if err != nil {
 		return err
 	}

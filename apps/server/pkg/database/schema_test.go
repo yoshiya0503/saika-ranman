@@ -38,7 +38,7 @@ func TestSchemaMatchesModels(t *testing.T) {
 	// スキーマの正本は migrations/ の SQL で、AutoMigrate は使わない。この一覧は SQL とモデルの突き合わせ用。
 	// モデルを足したら、ここにも足す。
 	allModels := []any{
-		&models.Member{}, &models.Admin{}, &models.Session{},
+		&models.Member{}, &models.MemberImage{}, &models.Admin{}, &models.Session{},
 		&models.Team{}, &models.Round{}, &models.OshiComment{},
 	}
 	require.NoError(t, dry.AutoMigrate(allModels...))

@@ -2,12 +2,12 @@
 import Layout from '../layouts/Layout.astro';
 import SectionHeading from '../components/SectionHeading.astro';
 import MemberCard from '../components/MemberCard.astro';
-import { getMembers, inHeroOrder } from '../data/members';
+import { getMembers, inHeroOrder, mainImage } from '../data/members';
 import { SITE_NAME } from '../consts';
 
 const members = await getMembers();
 // 立ち絵のないメンバーは、トップの整列には並べない
-const heroMembers = inHeroOrder(members).filter((member) => member.image);
+const heroMembers = inHeroOrder(members).filter(mainImage);
 ---
 
 <Layout>
@@ -23,7 +23,7 @@ const heroMembers = inHeroOrder(members).filter((member) => member.image);
       {
         heroMembers.map((member, i) => (
           <div class="hero-member shrink-0 sm:-mx-4" style={`--i: ${i}`}>
-            <img src={member.image} alt={member.name} loading="eager" class="h-[44vw] w-auto sm:h-[min(52dvh,26vw)]" />
+            <img src={mainImage(member)} alt={member.name} loading="eager" class="h-[44vw] w-auto sm:h-[min(52dvh,26vw)]" />
           </div>
         ))
       }
