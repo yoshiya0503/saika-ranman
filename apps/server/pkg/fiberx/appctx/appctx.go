@@ -16,6 +16,7 @@ const (
 	stateStorageKey = "storage"
 	stateDBKey      = "db"
 	stateDiscordKey = "discord"
+	stateYouTubeKey = "youtube"
 
 	localsTxKey    = "tx"
 	localsAdminKey = "current_admin"
@@ -41,6 +42,11 @@ func SetDiscord(app *fiber.App, discord services.Discord) {
 	app.State().Set(stateDiscordKey, discord)
 }
 
+// SetYouTube は YouTube の接続先を替える (app.New のあと。テストが偽の YouTube に差し替えるのにも使う)。
+func SetYouTube(app *fiber.App, youtube services.YouTube) {
+	app.State().Set(stateYouTubeKey, youtube)
+}
+
 func From(c fiber.Ctx) *AppCtx {
 	return c.(*AppCtx)
 }
@@ -55,6 +61,10 @@ func (c *AppCtx) Storage() services.Storage {
 
 func (c *AppCtx) Discord() services.Discord {
 	return fiber.MustGetState[services.Discord](c.App().State(), stateDiscordKey)
+}
+
+func (c *AppCtx) YouTube() services.YouTube {
+	return fiber.MustGetState[services.YouTube](c.App().State(), stateYouTubeKey)
 }
 
 // DB はリクエストのトランザクション。トランザクションで包まないルートでは素の接続を返す。

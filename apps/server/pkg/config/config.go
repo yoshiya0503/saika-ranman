@@ -48,6 +48,14 @@ type Config struct {
 
 	// 推しコメ Thanks の「たくさん応援してくださった皆さま」に載せる人数
 	OshiTopCount int `mapstructure:"oshi_top_count"`
+
+	// 配信ポータル。メンバーのリンクの YouTube から、配信と動画を定期的に取る。キーが無ければ取らない
+	YouTubeAPIKey  string `mapstructure:"youtube_api_key"`
+	YouTubeBaseURL string `mapstructure:"youtube_base_url"`
+	// 取りにいく間隔。0 で定期的には取らない (管理画面の「今すぐ更新」だけ)
+	StreamsSyncInterval time.Duration `mapstructure:"streams_sync_interval"`
+	// メンバー 1 人につき、新しいほうから何本を持つか (YouTube が 1 回で返せるのは 50 本まで)
+	StreamsPerMember int `mapstructure:"streams_per_member"`
 }
 
 // viper の Unmarshal は既定値などで登録済みのキーにしか AutomaticEnv の環境変数を反映しないので、
@@ -78,6 +86,11 @@ func setDefaults(v *viper.Viper) {
 	v.SetDefault("session_ttl", 30*24*time.Hour)
 
 	v.SetDefault("oshi_top_count", 10)
+
+	v.SetDefault("youtube_api_key", "")
+	v.SetDefault("youtube_base_url", "https://www.googleapis.com/youtube/v3")
+	v.SetDefault("streams_sync_interval", 5*time.Minute)
+	v.SetDefault("streams_per_member", 25)
 }
 
 func Load() (*Config, error) {
@@ -130,6 +143,9 @@ func (c *Config) validate() error {
 	if c.SessionTTL <= 0 || c.OshiTopCount <= 0 {
 		return errors.New("config: session_ttl and oshi_top_count must be positive")
 	}
+	if c.StreamsSyncInterval < 0 || c.StreamsPerMember <= 0 || c.StreamsPerMember > 50 {
+		return errors.New("config: streams_sync_interval must not be negative and streams_per_member must be 1-50")
+	}
 	if c.AdminDevLogin && !c.IsDevelopment() {
 		return errors.New("config: admin_dev_login is only for env=development")
 	}
@@ -145,6 +161,10 @@ func (c *Config) IsDevelopment() bool {
 
 func (c *Config) DiscordEnabled() bool {
 	return c.DiscordClientID != "" && c.DiscordClientSecret != ""
+}
+
+func (c *Config) YouTubeEnabled() bool {
+	return c.YouTubeAPIKey != ""
 }
 
 func (c *Config) OwnerDiscordIDs() []string {

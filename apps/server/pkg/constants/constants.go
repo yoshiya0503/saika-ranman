@@ -26,6 +26,13 @@ const (
 	LinkOther   = "other"
 )
 
+// 配信の状態。
+const (
+	StreamLive     = "live"
+	StreamUpcoming = "upcoming"
+	StreamArchive  = "archive"
+)
+
 const (
 	// SessionCookie は管理画面のログイン状態 (トークン) を入れる Cookie。
 	SessionCookie = "saika_admin_session"

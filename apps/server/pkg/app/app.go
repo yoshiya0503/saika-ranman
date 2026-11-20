@@ -20,7 +20,8 @@ import (
 
 // ExternalRoutes は全体のトランザクションで包まないルート。
 // Discord から戻ってきたときは、Discord の応答を待つあいだ DB を掴まないため。
-var ExternalRoutes = []string{"GET /admin/v1/auth/discord/callback"}
+// 配信の更新は、YouTube の応答を待つあいだ DB を掴まないため。
+var ExternalRoutes = []string{"GET /admin/v1/auth/discord/callback", "POST /admin/v1/streams/sync"}
 
 func New(cfg *config.Config, db *gorm.DB) *fiber.App {
 	app := fiber.NewWithCustomCtx(appctx.New, fiber.Config{
@@ -33,6 +34,7 @@ func New(cfg *config.Config, db *gorm.DB) *fiber.App {
 	})
 	appctx.Register(app, cfg, db, services.NewLocal(cfg.UploadDir, cfg.UploadBaseURL))
 	appctx.SetDiscord(app, services.NewDiscordOAuth(cfg.DiscordClientID, cfg.DiscordClientSecret, cfg.DiscordRedirectURL, cfg.DiscordBaseURL))
+	appctx.SetYouTube(app, NewYouTube(cfg))
 
 	app.Use(requestid.New())
 	app.Use(recoverer.New())
@@ -53,6 +55,11 @@ func New(cfg *config.Config, db *gorm.DB) *fiber.App {
 	registerSite(app, cfg)
 
 	return app
+}
+
+// NewYouTube は配信ポータルの取得元。定期的な取得 (main) と、管理画面の「今すぐ更新」が同じものを使う。
+func NewYouTube(cfg *config.Config) services.YouTube {
+	return services.NewYouTubeAPI(cfg.YouTubeAPIKey, cfg.YouTubeBaseURL)
 }
 
 func notFound(fiber.Ctx) error {

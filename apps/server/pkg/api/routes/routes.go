@@ -15,4 +15,5 @@ func Register(app *fiber.App) {
 	api.Get("/news", handlers.ListNews)
 	api.Get("/news/:id", handlers.GetNews)
 	api.Get("/events", handlers.ListEvents)
+	api.Get("/streams", handlers.ListStreams)
 }

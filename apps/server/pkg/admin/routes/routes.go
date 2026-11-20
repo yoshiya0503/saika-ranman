@@ -18,6 +18,7 @@ func Register(app *fiber.App, cfg *config.Config) {
 	oshiComments := handlers.NewOshiCommentHandler()
 	news := handlers.NewNewsHandler()
 	events := handlers.NewEventHandler()
+	streams := handlers.NewStreamHandler()
 
 	public := app.Group("/admin/v1")
 	public.Get("/auth/config", auth.Config)
@@ -75,4 +76,7 @@ func Register(app *fiber.App, cfg *config.Config) {
 	admin.Post("/events", events.Create)
 	admin.Put("/events/:id", events.Update)
 	admin.Delete("/events/:id", events.Delete)
+
+	admin.Get("/streams", streams.List)
+	admin.Post("/streams/sync", streams.Sync)
 }

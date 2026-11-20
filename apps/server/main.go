@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"log/slog"
 	"os"
 	"os/signal"
@@ -11,6 +12,7 @@ import (
 	"saika-ranman/server/pkg/app"
 	"saika-ranman/server/pkg/config"
 	"saika-ranman/server/pkg/database"
+	"saika-ranman/server/pkg/services"
 )
 
 // 使い方:
@@ -59,6 +61,13 @@ func main() {
 	}
 
 	a := app.New(cfg, db)
+
+	// 配信ポータル: メンバーの YouTube の配信と動画を、定期的に取り直す
+	jobs, stopJobs := context.WithCancel(context.Background())
+	defer stopJobs()
+	if cfg.YouTubeEnabled() && cfg.StreamsSyncInterval > 0 {
+		go services.RunStreamsSync(jobs, db, app.NewYouTube(cfg), cfg.StreamsPerMember, cfg.StreamsSyncInterval)
+	}
 
 	go func() {
 		if err := a.Listen(":" + cfg.Port); err != nil {
