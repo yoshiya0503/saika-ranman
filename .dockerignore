@@ -3,3 +3,12 @@
 **/.astro
 .git
 .github
+
+# チームの絵素材には、まだ公開してはいけないものが含まれる。
+# イメージに入れるとサイトから配信されてしまうので、ビルドに渡さない(.gitignore と同じ一覧)。
+# 手元から誤って fly deploy しても、絵が見つからずビルドが失敗して止まる。
+apps/web/src/assets/members
+apps/web/src/assets/logo.webp
+apps/web/public/favicon.png
+apps/web/public/cursors
+apps/server/uploads
