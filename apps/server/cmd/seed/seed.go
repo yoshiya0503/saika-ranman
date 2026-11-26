@@ -65,7 +65,7 @@ var initialMembers = []models.Member{
 		Links: links("https://youtube.com/@四天花", "https://x.com/suu_tenka")},
 	{Slug: "orion", Name: "orion", Title: "景星鳳凰", Color: "#00a3af", SortOrder: 4, HeroOrder: 5,
 		Links: links("https://youtube.com/@orion8052", "https://x.com/orion_niconico")},
-	{Slug: "rukiruki", Name: "るきるき", Title: "天宇地廬", Color: "#b08d6e", SortOrder: 5, HeroOrder: 4,
+	{Slug: "rukiruki", Name: "るきるき", Title: "天宇地廬", Color: "#3fa9f5", SortOrder: 5, HeroOrder: 4,
 		Links: links("https://youtube.com/@rukiruki_Ch", "https://x.com/rukiruki_Ch")},
 }
 
