@@ -1,0 +1,20 @@
+---
+// 大正ロマンふうの見出し。二重の金枠に、左右のひし形の飾りと、横へ伸びる二重線。
+// 飾りの形は global.css の .deco-heading-box。
+interface Props {
+  en: string;
+  title: string;
+  /** ページの見出しなら h1、ページの中の区切りなら h2 */
+  as: 'h1' | 'h2';
+}
+
+const { en, title, as: Tag } = Astro.props;
+---
+
+<div class="flex items-center gap-4 sm:gap-6">
+  <div class="deco-heading-box relative min-w-0 border border-gold px-6 py-3 outline outline-1 outline-offset-4 outline-gold/45 sm:px-8">
+    <p class="text-[11px] tracking-[0.5em] text-gold">{en}</p>
+    <Tag class:list={['mt-1 font-serif font-bold tracking-[0.2em]', Tag === 'h1' ? 'text-2xl sm:text-3xl' : 'text-xl sm:text-2xl']}>{title}</Tag>
+  </div>
+  <div class="h-[5px] min-w-6 flex-1 border-t border-b border-t-gold border-b-gold/40"></div>
+</div>

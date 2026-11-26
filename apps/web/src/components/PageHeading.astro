@@ -1,4 +1,6 @@
 ---
+import DecoHeading from './DecoHeading.astro';
+
 interface Props {
   en: string;
   title: string;
@@ -7,8 +9,6 @@ interface Props {
 const { en, title } = Astro.props;
 ---
 
-<div class="mx-auto max-w-6xl px-4 pt-16 pb-8">
-  <p class="text-xs tracking-[0.4em] text-gold">{en}</p>
-  <h1 class="mt-2 font-serif text-4xl font-bold">{title}</h1>
-  <div class="mt-4 h-px w-24 bg-crimson-bright"></div>
+<div class="mx-auto max-w-6xl px-4 pt-16 pb-10">
+  <DecoHeading en={en} title={title} as="h1" />
 </div>

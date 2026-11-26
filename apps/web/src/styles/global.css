@@ -56,6 +56,85 @@
   }
 }
 
+/* ───── 大正ロマンふうの飾り ───── */
+
+/* 見出しの金枠の、左右のひし形 */
+.deco-heading-box::before,
+.deco-heading-box::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 9px;
+  height: 9px;
+  border: 1px solid var(--color-gold);
+  background: var(--color-ink-deep);
+  translate: 0 -50%;
+  rotate: 45deg;
+}
+
+.deco-heading-box::before {
+  left: -6px;
+}
+
+.deco-heading-box::after {
+  right: -6px;
+}
+
+/* 四隅を落とした二重の金枠。線は「金で塗った形の中に、少し小さい地の色の形を重ねる」ことで引く
+   (border では、斜めに落とした角に線が出ない)。外から順に: 外の線 → すき間 → 内の線 → 中身 */
+.deco-frame,
+.deco-frame-gap,
+.deco-frame-line,
+.deco-frame-body {
+  --cut: 14px;
+  clip-path: polygon(var(--cut) 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, var(--cut) 100%, 0 calc(100% - var(--cut)), 0 var(--cut));
+}
+
+.deco-frame {
+  padding: 1px;
+  background: var(--deco-line, var(--color-gold));
+  transition: background-color 0.3s;
+}
+
+.deco-frame-gap {
+  --cut: 13.5px;
+  padding: 4px;
+  background: var(--color-ink-deep);
+}
+
+.deco-frame-line {
+  --cut: 11.5px;
+  padding: 1px;
+  background: color-mix(in srgb, var(--deco-line, var(--color-gold)) 55%, transparent);
+  transition: background-color 0.3s;
+}
+
+.deco-frame-body {
+  --cut: 11px;
+  background: linear-gradient(#211a17, #171717);
+}
+
+/* メンバーのカードは、乗せると枠と光がその人の色になる(光は、角を落とした形の外に出すので、枠の外側の要素に付ける) */
+.member-color:has(> .deco-frame) {
+  transition: filter 0.3s;
+}
+
+.member-color:has(> .deco-frame:is(:hover, :focus-visible)) {
+  --deco-line: var(--member-bright);
+  filter: drop-shadow(0 0 0.9rem color-mix(in srgb, var(--member-bright) 55%, transparent));
+}
+
+/* 予定の並び。二重線で挟んだ、公演の告知ふう */
+.bill {
+  border-block: 3px double color-mix(in srgb, var(--color-gold) 80%, transparent);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--color-crimson) 22%, transparent), transparent 70%);
+}
+
+/* 終わった予定を隠した結果、出すものが無くなったら、線も出さない */
+.bill:not(:has(> li:not([hidden]))) {
+  display: none;
+}
+
 /* メンバーカラー。--member を決めた要素に付ける。
    暗い色は、線や光に使うと背景に沈むので、明るさを底上げした --member-bright を線・光・文字に使う。 */
 .member-color {

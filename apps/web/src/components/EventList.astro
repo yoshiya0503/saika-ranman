@@ -14,7 +14,8 @@ interface Props {
 const { events, empty, limit } = Astro.props;
 ---
 
-<ul data-upcoming data-upcoming-limit={limit}>
+{/* 二重線で挟んだ、公演の告知ふうの並び(global.css の .bill) */}
+<ul data-upcoming data-upcoming-limit={limit} class="bill">
   {events.map((event) => <EventItem event={event} />)}
 </ul>
 <p data-upcoming-empty hidden={events.length > 0} class="reveal text-paper/70">{empty}</p>

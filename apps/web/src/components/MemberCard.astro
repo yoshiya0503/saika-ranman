@@ -10,36 +10,35 @@ const { member } = Astro.props;
 const image = mainImage(member);
 ---
 
-<div class="member-color reveal relative" style={`--member: ${accentColor(member)}`}>
-  <a
-    href={`/members/${member.slug}/`}
-    class="group relative block aspect-[3/4] overflow-hidden rounded-sm border border-gold/25 bg-ink transition-[border-color,box-shadow] duration-300 hover:border-[var(--member-bright)] hover:shadow-[0_0_28px_-6px_var(--member-bright)]"
-  >
-    <div class="absolute inset-0 bg-[radial-gradient(circle_at_50%_30%,color-mix(in_srgb,var(--member-bright)_35%,transparent),transparent_70%)]"></div>
-    {/* 乗せたときに、その人の色で光を強める */}
-    <div class="absolute inset-0 bg-[radial-gradient(circle_at_50%_30%,color-mix(in_srgb,var(--member-bright)_45%,transparent),transparent_75%)] opacity-0 transition-opacity duration-300 group-hover:opacity-100"></div>
-    <div class="absolute inset-0" data-art={member.slug}>
-      {
-        image && (
-          <img
-            src={image}
-            alt={member.name}
-            loading="lazy"
-            decoding="async"
-            class="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
-          />
-        )
-      }
+<div class="member-color group reveal relative" style={`--member: ${accentColor(member)}`}>
+  {/* 四隅を落とした二重の金枠(global.css の .deco-frame)。乗せると、枠と光がその人の色になる */}
+  <a href={`/members/${member.slug}/`} class="deco-frame block">
+    <div class="deco-frame-gap">
+      <div class="deco-frame-line">
+        <div class="deco-frame-body px-3 pt-3 pb-4">
+          <div class="relative aspect-[3/4] overflow-hidden border border-gold/30 bg-ink">
+            <div class="absolute inset-0 bg-[radial-gradient(circle_at_50%_30%,color-mix(in_srgb,var(--member-bright)_35%,transparent),transparent_70%)]"></div>
+            <div class="absolute inset-0 bg-[radial-gradient(circle_at_50%_30%,color-mix(in_srgb,var(--member-bright)_45%,transparent),transparent_75%)] opacity-0 transition-opacity duration-300 group-hover:opacity-100"></div>
+            <div class="absolute inset-0" data-art={member.slug}>
+              {
+                image && (
+                  <img
+                    src={image}
+                    alt={member.name}
+                    loading="lazy"
+                    decoding="async"
+                    class="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
+                  />
+                )
+              }
+            </div>
+          </div>
+          <p class="mt-4 text-center font-serif text-[11px] tracking-[0.45em] indent-[0.45em] text-gold-soft">{member.title}</p>
+          <p class="mt-1 text-center font-serif text-lg font-bold transition-colors group-hover:text-[var(--member-bright)]">{member.name}</p>
+        </div>
+      </div>
     </div>
-    <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink-deep via-ink-deep/80 to-transparent px-3 pt-12 pb-3">
-      <p class="font-serif text-xs tracking-[0.3em] text-gold-soft">{member.title}</p>
-      <p class="mt-1 font-serif text-lg font-bold">{member.name}</p>
-      <p class="mt-2 text-[10px] tracking-[0.3em] text-[var(--member-bright)] opacity-0 transition-opacity group-hover:opacity-100">
-        VIEW PROFILE →
-      </p>
-    </div>
-    <div class="absolute inset-x-0 bottom-0 h-0.5 origin-left scale-x-0 bg-[var(--member-bright)] transition-transform duration-300 group-hover:scale-x-100"></div>
   </a>
   {/* 配信中のあいだだけ出る。カード全体はプロフィールへ、ここだけ配信へ飛ぶ */}
-  <LiveLink slug={member.slug} class="absolute top-2 left-2 px-2 py-1 text-[11px]" />
+  <LiveLink slug={member.slug} class="absolute top-5 left-5 px-2 py-1 text-[11px]" />
 </div>
