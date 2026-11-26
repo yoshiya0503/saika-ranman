@@ -2,7 +2,7 @@
 import Layout from '../layouts/Layout.astro';
 import SectionHeading from '../components/SectionHeading.astro';
 import MemberCard from '../components/MemberCard.astro';
-import { getMembers, inHeroOrder, mainImage } from '../data/members';
+import { accentColor, getMembers, inHeroOrder, mainImage } from '../data/members';
 import NewsItem from '../components/NewsItem.astro';
 import EventList from '../components/EventList.astro';
 import { getNews } from '../data/news';
@@ -26,12 +26,26 @@ const heroMembers = inHeroOrder(members).filter(mainImage);
       <div class="mx-auto mt-8 h-px w-40 bg-gold"></div>
     </div>
 
-    <div class="relative mx-auto mt-8 flex max-w-6xl flex-wrap items-end justify-center px-2 sm:flex-nowrap">
+    {/* 乗せた人が前に出て、ほかの人は少し暗くなる(global.css の .hero-*)。押すとプロフィールへ */}
+    <div class="hero-lineup relative mx-auto mt-8 flex max-w-6xl flex-wrap items-end justify-center px-2 sm:flex-nowrap">
       {
         heroMembers.map((member, i) => (
-          <div class="hero-member shrink-0 sm:-mx-4" style={`--i: ${i}`}>
-            <img src={mainImage(member)} alt={member.name} loading="eager" class="h-[44vw] w-auto sm:h-[min(52dvh,26vw)]" />
-          </div>
+          <a
+            href={`/members/${member.slug}/`}
+            aria-label={`${member.name}のプロフィール`}
+            class="hero-member member-color relative shrink-0 sm:-mx-4"
+            style={`--i: ${i}; --member: ${accentColor(member)}`}
+          >
+            <div class="hero-art" data-art={member.slug}>
+              <img src={mainImage(member)} alt={member.name} loading="eager" class="h-[44vw] w-auto sm:h-[min(52dvh,26vw)]" />
+            </div>
+            <div class="hero-caption pointer-events-none absolute inset-x-0 bottom-[12%] flex justify-center" aria-hidden="true">
+              <div class="rounded-sm border border-[var(--member-bright)] bg-ink-deep/85 px-4 py-2 text-center whitespace-nowrap backdrop-blur">
+                <p class="font-serif text-[11px] tracking-[0.4em] text-gold-soft">{member.title}</p>
+                <p class="mt-0.5 font-serif text-lg font-bold">{member.name}</p>
+              </div>
+            </div>
+          </a>
         ))
       }
     </div>
@@ -63,7 +77,7 @@ const heroMembers = inHeroOrder(members).filter(mainImage);
     {news.length > 0 && <a href="/news/" class="reveal mt-6 inline-block text-sm text-paper/60 hover:text-gold">ニュース一覧へ →</a>}
   </section>
 
-  <section class="bg-ink">
+  <section class="pattern-shippo bg-ink">
     <div class="mx-auto max-w-6xl px-4 py-20">
       <SectionHeading en="NEXT" title="次の予定" />
       <div class="mt-4">

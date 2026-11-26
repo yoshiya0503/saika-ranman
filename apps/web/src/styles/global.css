@@ -14,11 +14,28 @@
   --font-sans: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", system-ui, sans-serif;
 }
 
+/* 七宝つなぎ。1 枚ぶんの四隅と中心に、同じ大きさの円を置く */
+:root {
+  --pattern-shippo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 56' fill='none' stroke='%23c9a227' stroke-opacity='0.09' stroke-width='1'%3E%3Ccircle cx='0' cy='0' r='28'/%3E%3Ccircle cx='56' cy='0' r='28'/%3E%3Ccircle cx='0' cy='56' r='28'/%3E%3Ccircle cx='56' cy='56' r='28'/%3E%3Ccircle cx='28' cy='28' r='28'/%3E%3C/svg%3E");
+}
+
+/* 自分の地の色を持つ帯にも、同じ柄を敷く */
+.pattern-shippo {
+  background-image: var(--pattern-shippo);
+  background-size: 3.5rem 3.5rem;
+}
+
 @layer base {
   html {
     /* 短いページでスクロールバーが消えても、横幅が変わって画面がずれないようにする */
     scrollbar-gutter: stable;
     background-color: var(--color-ink-deep);
+    /* 地に、金の細い線で七宝つなぎ(円を重ねた和柄)を薄く敷く。上のほうにだけ、深紅をうっすらにじませる */
+    background-image: radial-gradient(ellipse 80% 28rem at 50% 0, color-mix(in srgb, var(--color-crimson) 22%, transparent), transparent), var(--pattern-shippo);
+    background-size:
+      100% 100%,
+      3.5rem 3.5rem;
+    background-repeat: no-repeat, repeat;
     color: var(--color-paper);
     font-family: var(--font-sans);
     /* マウスカーソルを、矢印にロゴを添えた絵にする。数字はクリック位置で、矢印の先端。 */
@@ -42,6 +59,48 @@
 @supports (color: oklch(from red l c h)) {
   .member-color {
     --member-bright: oklch(from var(--member) max(l, 0.65) max(c, 0.06) h);
+  }
+}
+
+/* トップの立ち絵の整列。乗せた人(キーボードで選んだ人)が前に出て、ほかの人は少し暗くなる。
+   指で触る画面には「乗せる」が無いので、何も足さない(押せばプロフィールへ行く)。 */
+.hero-caption {
+  display: none;
+}
+
+@media (hover: hover) {
+  .hero-art {
+    transition:
+      transform 0.35s ease,
+      filter 0.35s ease;
+  }
+
+  .hero-caption {
+    display: flex;
+    opacity: 0;
+    translate: 0 0.5rem;
+    transition:
+      opacity 0.25s ease,
+      translate 0.25s ease;
+  }
+
+  .hero-lineup:has(.hero-member:is(:hover, :focus-visible)) .hero-member:not(:hover, :focus-visible) .hero-art {
+    filter: brightness(0.4) saturate(0.6);
+  }
+
+  .hero-member:is(:hover, :focus-visible) {
+    z-index: 10;
+    outline: none;
+  }
+
+  .hero-member:is(:hover, :focus-visible) .hero-art {
+    transform: translateY(-0.75rem) scale(1.05);
+    filter: drop-shadow(0 0 1.5rem color-mix(in srgb, var(--member-bright) 65%, transparent));
+  }
+
+  .hero-member:is(:hover, :focus-visible) .hero-caption {
+    opacity: 1;
+    translate: 0 0;
   }
 }
 

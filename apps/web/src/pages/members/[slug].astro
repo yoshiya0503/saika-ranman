@@ -20,6 +20,17 @@ if (!member) return Astro.rewrite('/404');
   >
     <div class="relative flex min-h-[40dvh] justify-center">
       <div class="absolute inset-0 bg-[radial-gradient(circle_at_50%_40%,color-mix(in_srgb,var(--member-bright)_40%,transparent),transparent_65%)]"></div>
+      {/* 二つ名を、絵の後ろに縦書きで大きく置く(飾り。読み上げには、右の見出しのほうを使う) */}
+      {
+        member.title && (
+          <p
+            aria-hidden="true"
+            class="pointer-events-none absolute top-2 left-0 font-serif text-[clamp(3.5rem,9vw,7.5rem)] leading-none font-bold tracking-[0.12em] text-[var(--member-bright)] opacity-20 select-none [writing-mode:vertical-rl] md:-left-2"
+          >
+            {member.title}
+          </p>
+        )
+      }
       <MemberSlider member={member} />
     </div>
 
