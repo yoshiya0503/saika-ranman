@@ -11,8 +11,11 @@ if (!member) return Astro.rewrite('/404');
 ---
 
 <Layout title={member.name}>
+  <nav class="mx-auto max-w-6xl px-4 pt-6">
+    <a href="/members/" class="inline-block py-1 text-sm text-paper/60 transition-colors hover:text-gold">← メンバー一覧へ</a>
+  </nav>
   <div
-    class="member-color mx-auto grid max-w-6xl items-center gap-8 px-4 py-12 md:grid-cols-2"
+    class="member-color mx-auto grid max-w-6xl items-center gap-8 px-4 pt-6 pb-12 md:grid-cols-2"
     style={`--member: ${accentColor(member)}`}
   >
     <div class="relative flex min-h-[40dvh] justify-center">
@@ -41,7 +44,6 @@ if (!member) return Astro.rewrite('/404');
         )
       }
       <MemberLinks member={member} />
-      <a href="/members/" class="mt-10 inline-block text-sm text-paper/60 hover:text-gold">← メンバー一覧へ</a>
     </div>
   </div>
 </Layout>
