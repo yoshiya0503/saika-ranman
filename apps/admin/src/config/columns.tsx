@@ -33,9 +33,10 @@ export const columns = {
       headerName: "カラー",
       field: "color",
       flex: 0.8,
+      minWidth: 120,
       renderCell: (params) => (
         <Box sx={{ display: "flex", alignItems: "center", gap: 1, height: "100%" }}>
-          <Box sx={{ width: 16, height: 16, borderRadius: "50%", bgcolor: params.value || "transparent", border: "1px solid", borderColor: "divider" }} />
+          <Box sx={{ width: 16, height: 16, flexShrink: 0, borderRadius: "50%", bgcolor: params.value || "transparent", border: "1px solid", borderColor: "divider" }} />
           {params.value}
         </Box>
       ),
