@@ -49,7 +49,7 @@ server/
     ├── models/       # GORM モデル = API のリクエスト / レスポンス。主語がそのモデル 1 つの処理はメソッドに置く
     ├── api/          # サイト向け (/api/v1) の handlers + routes。誰でも読める
     ├── admin/        # 管理画面向け (/admin/v1) の handlers + routes
-    └── services/     # 複数のモデルをまたぐ手続きや外部との接続 (fiber 非依存): 画像の保存先、Discord、ログインの記録、推しコメの集計と CSV、YouTube と配信の取り直し
+    └── services/     # 複数のモデルをまたぐ手続きや外部との接続 (fiber 非依存): 画像の保存先と縮小、Discord、ログインの記録、推しコメの集計と CSV、YouTube と配信の取り直し
 ```
 
 ## 規約
@@ -60,7 +60,7 @@ server/
 - **一覧**: 素の JSON 配列を返し、総件数は `X-Total-Count` ヘッダに載せる。ページ送りは `limit` / `offset`。
 - **入力**: リクエストはモデルへ直接バインドする (`validate` タグはモデルに書く)。id、時刻、画像の列は `fiberx/binding` が捨てる。
   更新は `models.XWritable` の列だけを、ゼロ値も含めて書く (PUT は全項目を送る)。
-- **画像**: `POST / DELETE /admin/v1/<resource>/:id/image` (multipart の `file`) でだけ変わる。種類は先頭バイトで判定する。
+- **画像**: `POST / DELETE /admin/v1/<resource>/:id/image` (multipart の `file`) でだけ変わる。PNG / JPEG / WebP を受け付け、長辺を `image_max_edge` (既定 2000px) に縮めた WebP にして保存する (透過は残る)。拡張子や Content-Type は信用せず、画像として読めるかで判定する。
 - **トランザクション**: `/api/v1` と `/admin/v1` のリクエストは 1 つのトランザクションで包む (エラーか 4xx / 5xx でロールバック)。
   ハンドラは `appctx.From(c).DB()` で取る。外部を呼ぶルートは `app.ExternalRoutes` に列挙して外す。
 - **設定**: `pkg/config.Config` に一元管理する。優先順位は 環境変数 > `config.yaml` > 既定値。

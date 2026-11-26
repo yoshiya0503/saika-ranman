@@ -2,7 +2,11 @@
 package testutil
 
 import (
+	"bytes"
 	"fmt"
+	"image"
+	"image/color"
+	"image/png"
 	"net/url"
 	"os"
 	"path/filepath"
@@ -113,4 +117,19 @@ func ensureDatabase(t *testing.T, dbURL string) {
 			t.Fatalf("failed to create test database: %v", err)
 		}
 	}
+}
+
+// PNG は width x height の、半透明の画素を含む PNG を作る。
+func PNG(width, height int) []byte {
+	img := image.NewNRGBA(image.Rect(0, 0, width, height))
+	for y := range height {
+		for x := range width {
+			img.SetNRGBA(x, y, color.NRGBA{R: uint8(x * 7), G: uint8(y * 5), B: 200, A: uint8(255 * x / width)})
+		}
+	}
+	var buf bytes.Buffer
+	if err := png.Encode(&buf, img); err != nil {
+		panic(err)
+	}
+	return buf.Bytes()
 }

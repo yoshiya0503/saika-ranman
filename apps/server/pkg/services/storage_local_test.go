@@ -38,22 +38,6 @@ func TestLocalSaveAndDelete(t *testing.T) {
 	assert.FileExists(t, outside, "保存先の外のファイルは消さない")
 }
 
-func TestDetectImageLooksAtTheBytes(t *testing.T) {
-	_, ext, ok := services.DetectImage([]byte("\x89PNG\r\n\x1a\n"))
-	assert.True(t, ok)
-	assert.Equal(t, ".png", ext)
-
-	for name, content := range map[string]string{
-		"html":  "<html><script>alert(1)</script></html>",
-		"svg":   `<svg xmlns="http://www.w3.org/2000/svg"></svg>`,
-		"gif":   "GIF89a",
-		"empty": "",
-	} {
-		_, _, ok := services.DetectImage([]byte(content))
-		assert.False(t, ok, name)
-	}
-}
-
 func TestRandomNameIsDifferentEachTime(t *testing.T) {
 	a, err := services.RandomName(".png")
 	require.NoError(t, err)

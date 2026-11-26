@@ -3,7 +3,6 @@ package handlers
 
 import (
 	"bytes"
-	"errors"
 	"io"
 	"log/slog"
 
@@ -43,7 +42,7 @@ func (h *BaseHandler) RequireOwner(c fiber.Ctx) error {
 	return nil
 }
 
-// SaveImage は multipart の file を画像として保存し、公開 URL を返す。拡張子や Content-Type ヘッダは信用せず、先頭バイトで種類を判定する。
+// SaveImage は multipart の file を、縮小した WebP にして保存し、公開 URL を返す。拡張子や Content-Type ヘッダは信用せず、画像として読めるかで判定する。
 func (h *BaseHandler) SaveImage(c fiber.Ctx) (string, error) {
 	ctx := appctx.From(c)
 	maxBytes := ctx.Config().UploadMaxBytes
@@ -61,23 +60,23 @@ func (h *BaseHandler) SaveImage(c fiber.Ctx) (string, error) {
 	}
 	defer func() { _ = f.Close() }()
 
-	head := make([]byte, 512)
-	n, err := io.ReadFull(f, head)
-	if err != nil && !errors.Is(err, io.ErrUnexpectedEOF) && !errors.Is(err, io.EOF) {
+	data, err := io.ReadAll(io.LimitReader(f, maxBytes))
+	if err != nil {
 		return "", validation.Errorf("failed to read uploaded file")
 	}
-	head = head[:n]
-
-	contentType, ext, ok := services.DetectImage(head)
-	if !ok {
-		return "", validation.Errorf("unsupported image type")
-	}
-	name, err := services.RandomName(ext)
+	image, err := services.OptimizeImage(data, services.ImageLimits{
+		MaxEdge:   ctx.Config().ImageMaxEdge,
+		MaxPixels: ctx.Config().ImageMaxPixels,
+		Quality:   ctx.Config().ImageQuality,
+	})
 	if err != nil {
 		return "", err
 	}
-	body := io.LimitReader(io.MultiReader(bytes.NewReader(head), f), maxBytes)
-	return ctx.Storage().Save(c.Context(), name, contentType, body)
+	name, err := services.RandomName(".webp")
+	if err != nil {
+		return "", err
+	}
+	return ctx.Storage().Save(c.Context(), name, "image/webp", bytes.NewReader(image))
 }
 
 // replaceWritable は id の行の、書ける列 (models.XWritable) を input の内容で全部置き換え、書き込み後の行を返す。

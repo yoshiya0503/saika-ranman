@@ -7,7 +7,6 @@ import (
 	"crypto/rand"
 	"encoding/hex"
 	"io"
-	"net/http"
 )
 
 // Storage はアップロードされた画像の保存先。
@@ -24,17 +23,4 @@ func RandomName(ext string) (string, error) {
 		return "", err
 	}
 	return hex.EncodeToString(b) + ext, nil
-}
-
-var imageExtensions = map[string]string{
-	"image/png":  ".png",
-	"image/jpeg": ".jpg",
-	"image/webp": ".webp",
-}
-
-// DetectImage は先頭のバイト列から画像の種類を判定する。拡張子や申告された Content-Type は信用しない。
-func DetectImage(head []byte) (contentType, ext string, ok bool) {
-	contentType = http.DetectContentType(head)
-	ext, ok = imageExtensions[contentType]
-	return contentType, ext, ok
 }

@@ -30,6 +30,11 @@ type Config struct {
 	UploadDir      string `mapstructure:"upload_dir"`
 	UploadBaseURL  string `mapstructure:"upload_base_url"`
 	UploadMaxBytes int64  `mapstructure:"upload_max_bytes"`
+	// アップロードされた画像は、長辺を image_max_edge に縮めた WebP (品質 image_quality) にして保存する。
+	// image_max_pixels を超える画像は、展開する前に断る (メモリを守る)
+	ImageMaxEdge   int `mapstructure:"image_max_edge"`
+	ImageMaxPixels int `mapstructure:"image_max_pixels"`
+	ImageQuality   int `mapstructure:"image_quality"`
 
 	// 管理画面の Discord ログイン。client_id と client_secret が無ければ Discord ログインは出さない
 	DiscordClientID     string `mapstructure:"discord_client_id"`
@@ -75,6 +80,9 @@ func setDefaults(v *viper.Viper) {
 	v.SetDefault("upload_dir", "./uploads")
 	v.SetDefault("upload_base_url", "/uploads")
 	v.SetDefault("upload_max_bytes", 20*1024*1024)
+	v.SetDefault("image_max_edge", 2000)
+	v.SetDefault("image_max_pixels", 64_000_000)
+	v.SetDefault("image_quality", 85)
 
 	v.SetDefault("discord_client_id", "")
 	v.SetDefault("discord_client_secret", "")
@@ -139,6 +147,9 @@ func (c *Config) validate() error {
 	}
 	if c.UploadDir == "" || c.UploadBaseURL == "" || c.UploadMaxBytes <= 0 {
 		return errors.New("config: upload_dir, upload_base_url and a positive upload_max_bytes are required")
+	}
+	if c.ImageMaxEdge <= 0 || c.ImageMaxPixels <= 0 || c.ImageQuality <= 0 || c.ImageQuality > 100 {
+		return errors.New("config: image_max_edge and image_max_pixels must be positive, image_quality must be 1-100")
 	}
 	if c.SessionTTL <= 0 || c.OshiTopCount <= 0 {
 		return errors.New("config: session_ttl and oshi_top_count must be positive")

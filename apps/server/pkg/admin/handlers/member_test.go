@@ -14,9 +14,11 @@ import (
 
 	"saika-ranman/server/pkg/config"
 	"saika-ranman/server/pkg/models"
+	"saika-ranman/server/testutil"
 )
 
-var png = append([]byte("\x89PNG\r\n\x1a\n"), bytes.Repeat([]byte("p"), 3000)...)
+// png は本物の小さな PNG。アップロードは画像として読めるものしか通らない。
+var png = testutil.PNG(16, 24)
 
 func TestMemberHandlers(t *testing.T) {
 	a, _, owner := newTestApp(t)
@@ -161,7 +163,7 @@ func TestMemberImages(t *testing.T) {
 		assert.Equal(t, http.StatusBadRequest, res.StatusCode)
 		res = do(t, a, http.MethodPost, path, `{}`, owner)
 		assert.Equal(t, http.StatusBadRequest, res.StatusCode, "file が無い")
-		res = do(t, a, http.MethodPost, path, imageUpload(t, append(png, bytes.Repeat([]byte("x"), 2000)...)), owner)
+		res = do(t, a, http.MethodPost, path, imageUpload(t, append(png, bytes.Repeat([]byte("x"), 5000)...)), owner)
 		assert.Equal(t, http.StatusRequestEntityTooLarge, res.StatusCode)
 		res = do(t, a, http.MethodPost, "/admin/v1/members/999/images", imageUpload(t, png), owner)
 		assert.Equal(t, http.StatusNotFound, res.StatusCode)
@@ -181,7 +183,9 @@ func TestMemberImages(t *testing.T) {
 		served := do(t, a, http.MethodGet, urls[0], nil)
 		require.Equal(t, http.StatusOK, served.StatusCode)
 		body, _ := io.ReadAll(served.Body)
-		assert.Equal(t, png, body)
+		assert.True(t, strings.HasSuffix(urls[0], ".webp"), urls[0])
+		assert.Equal(t, "image/webp", served.Header.Get("Content-Type"))
+		assert.Equal(t, "RIFF", string(body[:4]), "WebP にして保存する")
 		assert.Contains(t, served.Header.Get("Cache-Control"), "immutable")
 	})
 
