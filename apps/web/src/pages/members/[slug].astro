@@ -2,17 +2,11 @@
 import Layout from '../../layouts/Layout.astro';
 import MemberLinks from '../../components/MemberLinks.astro';
 import MemberSlider from '../../components/MemberSlider.astro';
-import { accentColor, getMembers, type Member } from '../../data/members';
-
-// どの URL のページを作るかだけを決める。中身はここで渡さず、下で取り直す
-// (開発中、ここの結果はサーバーを起動している間ずっと使い回されるので、渡すと編集が反映されない)。
-export async function getStaticPaths() {
-  const members = await getMembers();
-  return members.map((member) => ({ params: { slug: member.slug } }));
-}
+import { accentColor, getMembers } from '../../data/members';
 
 const members = await getMembers();
-const member = members.find((m) => m.slug === Astro.params.slug) as Member;
+const member = members.find((m) => m.slug === Astro.params.slug);
+if (!member) return Astro.rewrite('/404');
 ---
 
 <Layout title={member.name}>

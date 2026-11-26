@@ -46,13 +46,15 @@ func New(cfg *config.Config, db *gorm.DB) *fiber.App {
 
 	// トランザクションで包むのは API だけ (サイトと管理画面のファイルの配信は DB を使わない)
 	app.Use("/api/v1", middleware.Transaction())
+	site := services.NewSite(cfg.SiteURL)
+	app.Use("/admin/v1", middleware.RevalidateSite(site))
 	app.Use("/admin/v1", middleware.Transaction(ExternalRoutes...))
 	apiroutes.Register(app)
 	adminroutes.Register(app, cfg)
 	// 存在しない API は、サイトの 404 ページではなく JSON の 404 を返す
 	app.Use("/api", notFound)
 
-	registerSite(app, cfg)
+	registerSite(app, cfg, site)
 
 	return app
 }

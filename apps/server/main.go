@@ -4,6 +4,7 @@ import (
 	"context"
 	"log/slog"
 	"os"
+	"os/exec"
 	"os/signal"
 	"syscall"
 
@@ -69,6 +70,11 @@ func main() {
 		go services.RunStreamsSync(jobs, db, app.NewYouTube(cfg), cfg.StreamsPerMember, cfg.StreamsSyncInterval)
 	}
 
+	// サイトのページを作るプロセスを、一緒に起動して見張る
+	if cfg.SiteCommand != "" {
+		go runSite(jobs, cfg.SiteCommand)
+	}
+
 	go func() {
 		if err := a.Listen(":" + cfg.Port); err != nil {
 			slog.Error("server stopped", "error", err)
@@ -85,4 +91,17 @@ func main() {
 	if err := a.Shutdown(); err != nil {
 		slog.Error("failed to shutdown gracefully", "error", err)
 	}
+}
+
+// runSite はサイトのプロセスを動かす。止まったらサーバーごと終わらせて、Fly に起動し直させる
+// (サイトだけ止まったまま動き続けない)。ctx が終われば止める。
+func runSite(ctx context.Context, command string) {
+	cmd := exec.CommandContext(ctx, "sh", "-c", command)
+	cmd.Stdout, cmd.Stderr = os.Stdout, os.Stderr
+	err := cmd.Run()
+	if ctx.Err() != nil {
+		return
+	}
+	slog.Error("site process stopped", "error", err)
+	os.Exit(1)
 }

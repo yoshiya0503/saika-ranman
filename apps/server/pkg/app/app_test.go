@@ -6,6 +6,8 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"strings"
+	"sync/atomic"
 	"testing"
 
 	"github.com/gofiber/fiber/v3"
@@ -13,7 +15,6 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"saika-ranman/server/pkg/app"
-	"saika-ranman/server/pkg/config"
 	"saika-ranman/server/testutil"
 )
 
@@ -26,18 +27,43 @@ func write(t *testing.T, dir string, files map[string]string) {
 	}
 }
 
-func newTestApp(t *testing.T) (*fiber.App, *config.Config) {
+// fakeSite はサイトのプロセスの代わり。ページを返し、覚えているページを捨てろと言われた回数を数える。
+type fakeSite struct {
+	*httptest.Server
+	revalidated atomic.Int32
+}
+
+func newFakeSite(t *testing.T) *fakeSite {
 	t.Helper()
+	site := &fakeSite{}
+	mux := http.NewServeMux()
+	mux.HandleFunc("GET /{$}", func(w http.ResponseWriter, _ *http.Request) { _, _ = w.Write([]byte("<h1>home</h1>")) })
+	mux.HandleFunc("GET /news/", func(w http.ResponseWriter, r *http.Request) {
+		_, _ = w.Write([]byte("<h1>news</h1> " + r.URL.RawQuery))
+	})
+	mux.HandleFunc("POST /internal/revalidate", func(w http.ResponseWriter, _ *http.Request) {
+		site.revalidated.Add(1)
+		w.WriteHeader(http.StatusNoContent)
+	})
+	mux.HandleFunc("/", func(w http.ResponseWriter, _ *http.Request) {
+		w.WriteHeader(http.StatusNotFound)
+		_, _ = w.Write([]byte("<h1>not found</h1>"))
+	})
+	site.Server = httptest.NewServer(mux)
+	t.Cleanup(site.Close)
+	return site
+}
+
+func newTestApp(t *testing.T) (*fiber.App, *fakeSite) {
+	t.Helper()
+	site := newFakeSite(t)
 	cfg := testutil.Config(t)
 	cfg.CanonicalHost = "example.com"
-	write(t, cfg.StaticDir, map[string]string{
-		"index.html":       "<h1>home</h1>",
-		"news/index.html":  "<h1>news</h1>",
-		"404.html":         "<h1>not found</h1>",
-		"_astro/style.css": "body{}",
-	})
+	cfg.SiteURL = site.URL
+	cfg.AdminDevLogin = true
+	write(t, cfg.StaticDir, map[string]string{"_astro/style.css": "body{}", "favicon.png": "icon"})
 	write(t, cfg.AdminDir, map[string]string{"index.html": "<h1>admin app</h1>", "assets/app.js": "console.log(1)"})
-	return app.New(cfg, testutil.SetupDB(t)), cfg
+	return app.New(cfg, testutil.SetupDB(t)), site
 }
 
 func get(t *testing.T, a *fiber.App, host, path string) (*http.Response, string) {
@@ -51,7 +77,7 @@ func get(t *testing.T, a *fiber.App, host, path string) (*http.Response, string)
 	return res, string(body)
 }
 
-func TestServesSite(t *testing.T) {
+func TestPagesComeFromTheSiteProcess(t *testing.T) {
 	a, _ := newTestApp(t)
 	tests := []struct {
 		name, path string
@@ -59,8 +85,9 @@ func TestServesSite(t *testing.T) {
 		body       string
 	}{
 		{"top", "/", http.StatusOK, "home"},
-		{"directory index", "/news/", http.StatusOK, "news"},
-		{"missing page shows the 404 page", "/nope/", http.StatusNotFound, "not found"},
+		{"query is passed along", "/news/?page=2", http.StatusOK, "news</h1> page=2"},
+		{"missing page shows the site's 404 page", "/nope/", http.StatusNotFound, "not found"},
+		{"static file is served without asking the site", "/favicon.png", http.StatusOK, "icon"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -69,6 +96,60 @@ func TestServesSite(t *testing.T) {
 			assert.Contains(t, body, tt.body)
 		})
 	}
+}
+
+func TestSiteInternalsAreNotReachableFromOutside(t *testing.T) {
+	a, site := newTestApp(t)
+	req := httptest.NewRequest(http.MethodPost, "/internal/revalidate", nil)
+	res, err := a.Test(req)
+	require.NoError(t, err)
+	assert.Equal(t, http.StatusNotFound, res.StatusCode)
+	assert.Zero(t, site.revalidated.Load())
+}
+
+func TestWithoutASiteProcessPagesAreNotFound(t *testing.T) {
+	cfg := testutil.Config(t)
+	a := app.New(cfg, testutil.SetupDB(t))
+	res, _ := get(t, a, "example.com", "/")
+	assert.Equal(t, http.StatusNotFound, res.StatusCode, "手元では Astro の開発サーバーを直接開く")
+}
+
+func TestSiteProcessDownIsABadGateway(t *testing.T) {
+	a, site := newTestApp(t)
+	site.Close()
+	res, _ := get(t, a, "example.com", "/")
+	assert.Equal(t, http.StatusBadGateway, res.StatusCode)
+}
+
+func TestAdminWritesTellTheSiteToForgetItsPages(t *testing.T) {
+	a, site := newTestApp(t)
+	send := func(method, path, body string, cookie *http.Cookie) *http.Response {
+		req := httptest.NewRequest(method, path, strings.NewReader(body))
+		req.Header.Set("Content-Type", "application/json")
+		if cookie != nil {
+			req.AddCookie(cookie)
+		}
+		res, err := a.Test(req)
+		require.NoError(t, err)
+		return res
+	}
+	login := send(http.MethodPost, "/admin/v1/auth/dev-login", "", nil)
+	require.Equal(t, http.StatusOK, login.StatusCode)
+	session := login.Cookies()[0]
+	site.revalidated.Store(0)
+
+	require.Equal(t, http.StatusOK, send(http.MethodGet, "/admin/v1/members", "", session).StatusCode)
+	assert.Zero(t, site.revalidated.Load(), "読むだけでは捨てさせない")
+
+	require.Equal(t, http.StatusBadRequest, send(http.MethodPost, "/admin/v1/members", `{}`, session).StatusCode)
+	assert.Zero(t, site.revalidated.Load(), "失敗した書き込みでは捨てさせない")
+
+	require.Equal(t, http.StatusCreated, send(http.MethodPost, "/admin/v1/members", `{"slug":"miki","name":"紬華ミキ"}`, session).StatusCode)
+	assert.EqualValues(t, 1, site.revalidated.Load(), "保存したら、サイトにページを作り直させる")
+
+	site.Close()
+	res := send(http.MethodPut, "/admin/v1/members/1", `{"slug":"miki","name":"紬華ミキ"}`, session)
+	assert.Equal(t, http.StatusOK, res.StatusCode, "サイトに伝えられなくても、保存は成功する")
 }
 
 func TestHashedAssetsAreCachedForever(t *testing.T) {
@@ -99,7 +180,7 @@ func TestAdminAppIsServedForAnyAdminPath(t *testing.T) {
 	// 管理画面の配信が、管理 API を隠さない
 	res, body := get(t, a, "example.com", "/admin/v1/auth/config")
 	assert.Equal(t, http.StatusOK, res.StatusCode)
-	assert.JSONEq(t, `{"discord":false,"dev_login":false}`, body)
+	assert.JSONEq(t, `{"discord":false,"dev_login":true}`, body)
 	res, body = get(t, a, "example.com", "/admin/v1/members")
 	assert.Equal(t, http.StatusUnauthorized, res.StatusCode)
 	assert.JSONEq(t, `{"error":"Unauthorized"}`, body)

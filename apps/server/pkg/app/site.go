@@ -3,22 +3,26 @@ package app
 import (
 	"path/filepath"
 	"strings"
+	"time"
 
 	"github.com/gofiber/fiber/v3"
+	"github.com/gofiber/fiber/v3/middleware/proxy"
 	"github.com/gofiber/fiber/v3/middleware/static"
 
 	"saika-ranman/server/pkg/config"
+	"saika-ranman/server/pkg/services"
 )
 
 const (
 	// Astro はこの下のファイル名にハッシュを入れるので、長期キャッシュしてよい
 	hashedAssetPrefix = "/_astro/"
 	immutableCache    = "public, max-age=31536000, immutable"
+	siteTimeout       = 10 * time.Second
 )
 
 // registerSite は API 以外の配信を登録する: アップロードされた画像、管理画面、サイト。
 // サイトが残りの URL を全部受けるので、最後に呼ぶ。
-func registerSite(app *fiber.App, cfg *config.Config) {
+func registerSite(app *fiber.App, cfg *config.Config, site *services.Site) {
 	// 画像は差し替えるたびに URL が変わるので、長期キャッシュしてよい
 	app.Use(cfg.UploadBaseURL, static.New(cfg.UploadDir, static.Config{
 		ModifyResponse: func(c fiber.Ctx) error {
@@ -34,6 +38,7 @@ func registerSite(app *fiber.App, cfg *config.Config) {
 		},
 	}))
 
+	// サイト: 内容が変わらないファイルはここから返し、ページはサイトのプロセスに作らせる
 	app.Use(static.New(cfg.StaticDir, static.Config{
 		ModifyResponse: func(c fiber.Ctx) error {
 			if strings.HasPrefix(c.Path(), hashedAssetPrefix) {
@@ -41,8 +46,29 @@ func registerSite(app *fiber.App, cfg *config.Config) {
 			}
 			return nil
 		},
-		NotFoundHandler: func(c fiber.Ctx) error {
-			return c.Status(fiber.StatusNotFound).SendFile(filepath.Join(cfg.StaticDir, "404.html"))
-		},
+		NotFoundHandler: sitePage(site),
 	}))
+}
+
+// sitePage は、ページの URL をサイトのプロセスへそのまま渡す。
+func sitePage(site *services.Site) fiber.Handler {
+	if !site.Enabled() {
+		return notFound
+	}
+	forward := proxy.Balancer(proxy.Config{
+		Servers: []string{site.URL},
+		Timeout: siteTimeout,
+		// 渡す先は設定で決めた 1 か所 (同じマシンの中のプロセス) だけなので、内向きのアドレスを許す
+		SecurityPolicy: &proxy.SecurityPolicy{AllowPrivateIPs: true},
+	})
+	return func(c fiber.Ctx) error {
+		// サイトの内部用の口は、外からは無いものとして扱う
+		if strings.HasPrefix(c.Path(), "/internal/") {
+			return fiber.ErrNotFound
+		}
+		if err := forward(c); err != nil {
+			return fiber.NewError(fiber.StatusBadGateway, "site is not responding")
+		}
+		return nil
+	}
 }

@@ -19,8 +19,14 @@ type Config struct {
 	Env         string `mapstructure:"env"`
 
 	// サイト (apps/web) と管理画面 (apps/admin) のビルド結果の場所。このサーバーが配信する
+	// サイトの、内容が変わらないファイル (apps/web の dist/client)
 	StaticDir string `mapstructure:"static_dir"`
-	AdminDir  string `mapstructure:"admin_dir"`
+	// サイトのページを作るプロセス (apps/web の Astro) の場所。入れると、ページの URL をそこへ渡す。
+	// 手元で Astro の開発サーバーを直接開くなら、入れなくてよい
+	SiteURL string `mapstructure:"site_url"`
+	// 入れると、このサーバーがサイトのプロセスを起動して見張る (止まったら、このサーバーも止まる)
+	SiteCommand string `mapstructure:"site_command"`
+	AdminDir    string `mapstructure:"admin_dir"`
 	// 指定すると www. 付きのアクセスをこのホストへ転送する
 	CanonicalHost string `mapstructure:"canonical_host"`
 
@@ -70,7 +76,9 @@ func setDefaults(v *viper.Viper) {
 	v.SetDefault("database_url", "postgres://postgres:postgres@localhost:5439/saika_development?sslmode=disable")
 	v.SetDefault("env", "development")
 
-	v.SetDefault("static_dir", "../web/dist")
+	v.SetDefault("static_dir", "../web/dist/client")
+	v.SetDefault("site_url", "")
+	v.SetDefault("site_command", "")
 	v.SetDefault("admin_dir", "../admin/dist")
 	v.SetDefault("canonical_host", "")
 

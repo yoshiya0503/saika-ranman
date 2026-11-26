@@ -5,11 +5,11 @@
 ## 構成
 
 ```
-apps/web        Astro + Tailwind CSS のサイト本体(静的出力)
+apps/web        Astro + Tailwind CSS のサイト本体。ページはサーバーで作る(Node)
 apps/admin      React + MUI の管理画面。サーバーが /admin/ 以下で配信する
-apps/server     Go + Fiber のサーバー。サイトと管理画面の配信、API を担当する(構成は apps/server/README.md)
+apps/server     Go + Fiber のサーバー。API と管理画面の配信を担当し、サイトのページは apps/web に作らせる(構成は apps/server/README.md)
 scripts/        絵素材の変換スクリプト
-Dockerfile      サイトとサーバーをビルドして 1 つにまとめるイメージ
+Dockerfile      サイト、管理画面、サーバーをビルドして 1 つにまとめるイメージ
 fly.toml        Fly.io の設定(アプリ名 saika-ranman、東京リージョン)
 ```
 
@@ -23,7 +23,7 @@ npm run check    # 型チェック(サイトと管理画面)
 npm run build    # apps/web/dist と apps/admin/dist に出力
 ```
 
-API を使うページ(推しコメ Thanks など)と管理画面を手元で動かすときは、DB とサーバーも起動する:
+サイトの内容(メンバー、ニュース、予定など)はサーバーの API から取るので、DB とサーバーも起動する:
 
 ```
 docker compose up -d postgres                 # PostgreSQL(ホスト側は 5439 番)
@@ -41,6 +41,25 @@ npm run dev:admin                             # 管理画面 http://localhost:30
 サーバーを `ADMIN_DEV_LOGIN=true` で起動しておくと、ログイン画面に「開発用ログイン」が出て、Discord なしでオーナーとして入れる。
 
 サーバーの構成、規約、マイグレーション、テスト、Discord ログインの設定は [apps/server/README.md](apps/server/README.md)。
+
+## 保存した内容がサイトに出るまで
+
+サイトのページは、開かれたときに apps/web(Astro のサーバー描画)が API からデータを取って作る。
+作ったページは Astro のキャッシュ(`astro.config.mjs` の `cache` と `routeRules`)が覚えていて、次からはそれを返す。
+管理画面で保存があると、Go のサーバーが apps/web の `/internal/revalidate` を呼び、覚えているページを全部捨てさせる。
+だから、保存した内容は次に開いたときから出る。保存を伴わない変化(公開日時が来たニュースなど)は、最長 60 秒で出る。
+
+本番では、Go のサーバーが前に立つ。API、管理画面、画像、変わらないファイルは自分で返し、ページの URL だけを
+同じコンテナの中の apps/web(`SITE_URL`)へ渡す。apps/web のプロセスは Go のサーバーが起動して見張る(`SITE_COMMAND`)。
+手元で同じ形を試すには:
+
+```
+npm run build
+cd apps/server
+PORT=8090 SITE_URL=http://127.0.0.1:4399 \
+  SITE_COMMAND='HOST=127.0.0.1 PORT=4399 API_URL=http://127.0.0.1:8090 exec node ../web/dist/server/entry.mjs' \
+  go run .                                    # http://localhost:8090 でサイトも開ける
+```
 
 ## デプロイ
 

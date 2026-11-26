@@ -28,4 +28,5 @@ primary_region = 'nrt'
 [[vm]]
   cpu_kind = 'shared'
   cpus = 1
-  memory = '256mb'
+  # Go のサーバーと、サイトのページを作る Node が同居する。大きな絵の縮小で一時的に 200MB ほど使う
+  memory = '1gb'

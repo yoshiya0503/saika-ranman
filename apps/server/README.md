@@ -1,6 +1,6 @@
 # server
 
-サイトと管理画面の配信、API を担当するサーバー (Go / Fiber v3 / GORM / PostgreSQL)。
+API と管理画面の配信を担当するサーバー (Go / Fiber v3 / GORM / PostgreSQL)。サイトのページは apps/web (Astro) に作らせて、そのまま返す。
 
 ## 開発
 
@@ -36,7 +36,7 @@ server/
 ├── migrations/   # SQL マイグレーション (golang-migrate 形式、バイナリに埋め込み)。スキーマの正本
 ├── testutil/     # テスト専用 (テスト DB の作成・migrate、テスト用の設定)。製品コードからは import しない
 └── pkg/
-    ├── app/          # fiber.App の組み立て (composition root)。サイトと管理画面のファイルの配信もここ
+    ├── app/          # fiber.App の組み立て (composition root)。管理画面と画像の配信、サイトのページを apps/web へ渡すのもここ
     ├── config/       # 設定の一元管理 (viper)。環境変数も調整用の値もここ
     ├── constants/    # 複数のパッケージで使う決まった値 (権限、状態、Cookie 名)
     ├── database/     # 接続、migrations/ の適用、モデルとのずれ検知テスト
