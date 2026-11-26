@@ -12,6 +12,7 @@ const messages: Record<string, string> = {
   "image dimensions are too large": "画像の縦横が大きすぎます。縮小してから上げてください",
   "cannot change your own role or status": "自分自身の権限や状態は変えられません",
   "cannot delete yourself": "自分自身は削除できません",
+  "invalid id": "見つかりません",
   "invalid request body": "入力の形式が正しくありません",
   "another team is already marked as own": "「このサイトのチーム」にできるのは 1 チームだけです",
   "referenced record not found": "ほかのデータから使われているため、できません(チームや節は、推しコメが残っていると削除できません)",
