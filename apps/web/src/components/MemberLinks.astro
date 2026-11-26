@@ -38,7 +38,7 @@ const links = member.links.map((link: MemberLink) => {
             aria-label={`${member.name}の${name}`}
             title={name}
             class:list={[
-              'flex h-12 items-center justify-center gap-2 rounded-full border border-gold/50 text-gold transition-colors hover:bg-gold hover:text-ink-deep',
+              'flex h-12 items-center justify-center gap-2 rounded-full border border-gold/50 text-gold transition-colors hover:border-[var(--member-bright,var(--color-gold))] hover:bg-[var(--member-bright,var(--color-gold))] hover:text-ink-deep',
               iconOnly ? 'w-12' : 'px-5 text-sm tracking-wider',
             ]}
           >

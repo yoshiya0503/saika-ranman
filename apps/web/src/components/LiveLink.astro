@@ -1,0 +1,26 @@
+---
+// メンバーが配信中のあいだだけ出る、配信へのリンク。ふだんは隠れていて、scripts/live.ts が出す。
+interface Props {
+  /** メンバーの slug */
+  slug: string;
+  /** 文言。省くと LIVE */
+  label?: string;
+  class?: string;
+}
+
+const { slug, label = 'LIVE', class: className } = Astro.props;
+---
+
+<a
+  data-live={slug}
+  hidden
+  target="_blank"
+  rel="noopener noreferrer"
+  class:list={[
+    'items-center gap-1.5 rounded-sm bg-crimson-bright font-bold tracking-widest text-paper shadow-lg transition-colors hover:bg-paper hover:text-crimson-bright [&:not([hidden])]:inline-flex',
+    className,
+  ]}
+>
+  <span class="live-dot size-2 rounded-full bg-current"></span>
+  {label}
+</a>

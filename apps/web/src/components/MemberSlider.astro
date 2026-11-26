@@ -42,7 +42,7 @@ const many = images.length > 1;
             type="button"
             data-slider-prev
             aria-label="前の立ち絵"
-            class="absolute top-1/2 left-0 flex size-11 -translate-y-1/2 items-center justify-center rounded-full border border-gold/50 bg-ink-deep/60 text-gold backdrop-blur transition-colors hover:bg-gold hover:text-ink-deep"
+            class="absolute top-1/2 left-0 flex size-11 -translate-y-1/2 items-center justify-center rounded-full border border-gold/50 bg-ink-deep/60 text-gold backdrop-blur transition-colors hover:border-[var(--member-bright,var(--color-gold))] hover:bg-[var(--member-bright,var(--color-gold))] hover:text-ink-deep"
           >
             <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-5"><path d="M15 5l-7 7 7 7" /></svg>
           </button>
@@ -50,7 +50,7 @@ const many = images.length > 1;
             type="button"
             data-slider-next
             aria-label="次の立ち絵"
-            class="absolute top-1/2 right-0 flex size-11 -translate-y-1/2 items-center justify-center rounded-full border border-gold/50 bg-ink-deep/60 text-gold backdrop-blur transition-colors hover:bg-gold hover:text-ink-deep"
+            class="absolute top-1/2 right-0 flex size-11 -translate-y-1/2 items-center justify-center rounded-full border border-gold/50 bg-ink-deep/60 text-gold backdrop-blur transition-colors hover:border-[var(--member-bright,var(--color-gold))] hover:bg-[var(--member-bright,var(--color-gold))] hover:text-ink-deep"
           >
             <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-5"><path d="M9 5l7 7-7 7" /></svg>
           </button>
@@ -61,7 +61,7 @@ const many = images.length > 1;
                 data-slider-dot
                 aria-label={`${index + 1}枚目を表示`}
                 aria-current={index === 0 ? 'true' : undefined}
-                class="size-2.5 rounded-full bg-paper/25 transition-colors hover:bg-paper/60 aria-[current]:bg-gold"
+                class="size-2.5 rounded-full bg-paper/25 transition-colors hover:bg-paper/60 aria-[current]:bg-[var(--member-bright,var(--color-gold))]"
               />
             ))}
           </div>

@@ -38,6 +38,23 @@ const heroMembers = inHeroOrder(members).filter(mainImage);
     <div class="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-ink-deep to-transparent"></div>
   </section>
 
+  {/* 配信中のメンバーがいるあいだだけ出る(scripts/live.ts) */}
+  <section data-live-list hidden class="border-y border-crimson-bright/40 bg-crimson/20">
+    <ul data-slot="items" class="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-4"></ul>
+    <template>
+      <li>
+        <a data-field="link" target="_blank" rel="noopener noreferrer" class="member-color group flex items-center gap-3">
+          <span class="inline-flex shrink-0 items-center gap-1.5 rounded-sm bg-crimson-bright px-2 py-1 text-[11px] font-bold tracking-widest text-paper">
+            <span class="live-dot size-2 rounded-full bg-current"></span>LIVE
+          </span>
+          <span data-field="member" class="shrink-0 font-serif font-bold text-[var(--member-bright)]"></span>
+          <span data-field="title" class="min-w-0 truncate text-sm text-paper/85 transition-colors group-hover:text-paper"></span>
+          <span class="ml-auto hidden shrink-0 text-xs tracking-wider text-paper/60 transition-colors group-hover:text-gold sm:inline">見に行く →</span>
+        </a>
+      </li>
+    </template>
+  </section>
+
   <section class="mx-auto max-w-6xl px-4 py-20">
     <SectionHeading en="NEWS" title="ニュース" />
     <div class="mt-8">

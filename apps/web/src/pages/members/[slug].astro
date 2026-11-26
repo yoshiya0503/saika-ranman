@@ -1,5 +1,6 @@
 ---
 import Layout from '../../layouts/Layout.astro';
+import LiveLink from '../../components/LiveLink.astro';
 import MemberLinks from '../../components/MemberLinks.astro';
 import MemberSlider from '../../components/MemberSlider.astro';
 import { accentColor, getMembers } from '../../data/members';
@@ -11,18 +12,19 @@ if (!member) return Astro.rewrite('/404');
 
 <Layout title={member.name}>
   <div
-    class="mx-auto grid max-w-6xl items-center gap-8 px-4 py-12 md:grid-cols-2"
+    class="member-color mx-auto grid max-w-6xl items-center gap-8 px-4 py-12 md:grid-cols-2"
     style={`--member: ${accentColor(member)}`}
   >
     <div class="relative flex min-h-[40dvh] justify-center">
-      <div class="absolute inset-0 bg-[radial-gradient(circle_at_50%_40%,color-mix(in_srgb,var(--member)_40%,transparent),transparent_65%)]"></div>
+      <div class="absolute inset-0 bg-[radial-gradient(circle_at_50%_40%,color-mix(in_srgb,var(--member-bright)_40%,transparent),transparent_65%)]"></div>
       <MemberSlider member={member} />
     </div>
 
     <div>
       <p class="font-serif text-xl tracking-[0.5em] text-gold">{member.title}</p>
       <h1 class="mt-3 font-serif text-5xl font-bold">{member.name}</h1>
-      <div class="mt-4 h-px w-24" style="background-color: var(--member)"></div>
+      <div class="mt-4 h-0.5 w-24 bg-[var(--member-bright)]"></div>
+      <LiveLink slug={member.slug} label="配信中 ・ 見に行く" class="mt-6 px-4 py-2 text-sm" />
       <p class="mt-6 leading-loose whitespace-pre-line text-paper/80">
         {member.profile || 'プロフィール準備中です。'}
       </p>
@@ -31,7 +33,7 @@ if (!member) return Astro.rewrite('/404');
           <dl class="mt-8 grid grid-cols-[auto_1fr] gap-x-6 gap-y-3 border-t border-gold/20 pt-6 text-sm">
             {member.details.map((detail) => (
               <>
-                <dt class="tracking-wider text-gold-soft">{detail.label}</dt>
+                <dt class="tracking-wider text-[var(--member-bright)]">{detail.label}</dt>
                 <dd class="text-paper/90">{detail.value}</dd>
               </>
             ))}

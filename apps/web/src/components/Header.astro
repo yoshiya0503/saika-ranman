@@ -25,6 +25,9 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWi
                 class="border-b-2 border-transparent py-1 transition-colors hover:text-gold aria-[current=page]:border-crimson-bright aria-[current=page]:text-gold"
               >
                 {item.label}
+                {item.href === '/streams/' && (
+                  <span data-live-any hidden title="配信中のメンバーがいます" class="live-dot ml-1 size-2 rounded-full bg-crimson-bright align-middle [&:not([hidden])]:inline-block" />
+                )}
               </a>
             </li>
           ))

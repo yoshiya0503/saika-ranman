@@ -33,6 +33,25 @@
   }
 }
 
+/* メンバーカラー。--member を決めた要素に付ける。
+   暗い色は、線や光に使うと背景に沈むので、明るさを底上げした --member-bright を線・光・文字に使う。 */
+.member-color {
+  --member-bright: var(--member);
+}
+
+@supports (color: oklch(from red l c h)) {
+  .member-color {
+    --member-bright: oklch(from var(--member) max(l, 0.65) max(c, 0.06) h);
+  }
+}
+
+/* 配信中の点 */
+@keyframes live-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+
 /* トップの登場アニメーション */
 @keyframes rise {
   from {
@@ -42,6 +61,10 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .live-dot {
+    animation: live-pulse 1.4s ease-in-out infinite;
+  }
+
   .hero-title {
     animation: rise 0.8s ease-out both;
   }
