@@ -61,7 +61,7 @@ var initialMembers = []models.Member{
 		Links: links("https://www.youtube.com/@mikichandesu", "https://x.com/mikichanLV1")},
 	{Slug: "yura", Name: "珠恋狗ゆら", Title: "氷姿雪魄", Color: "#ff8fab", SortOrder: 2, HeroOrder: 1,
 		Links: links("https://youtube.com/@mikoinu_yura", "https://x.com/Mikoinyu")},
-	{Slug: "suu-tenka", Name: "四天花", Title: "四華開嶺", Color: "#3fbf9f", SortOrder: 3, HeroOrder: 2,
+	{Slug: "suu-tenka", Name: "四天花", Title: "四華開嶺", Color: "#495f65", SortOrder: 3, HeroOrder: 2,
 		Links: links("https://youtube.com/@四天花", "https://x.com/suu_tenka")},
 	{Slug: "orion", Name: "orion", Title: "景星鳳凰", Color: "#00a3af", SortOrder: 4, HeroOrder: 5,
 		Links: links("https://youtube.com/@orion8052", "https://x.com/orion_niconico")},
