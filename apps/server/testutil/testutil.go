@@ -119,14 +119,19 @@ func ensureDatabase(t *testing.T, dbURL string) {
 	}
 }
 
-// PNG は width x height の、半透明の画素を含む PNG を作る。
+// PNG は width x height の、左から右へ不透明になっていく PNG を作る (左端の列も、うっすら見える)。
 func PNG(width, height int) []byte {
 	img := image.NewNRGBA(image.Rect(0, 0, width, height))
 	for y := range height {
 		for x := range width {
-			img.SetNRGBA(x, y, color.NRGBA{R: uint8(x * 7), G: uint8(y * 5), B: 200, A: uint8(255 * x / width)})
+			img.SetNRGBA(x, y, color.NRGBA{R: uint8(x * 7), G: uint8(y * 5), B: 200, A: uint8(32 + 223*x/width)})
 		}
 	}
+	return EncodePNG(img)
+}
+
+// EncodePNG は img を PNG にする。
+func EncodePNG(img image.Image) []byte {
 	var buf bytes.Buffer
 	if err := png.Encode(&buf, img); err != nil {
 		panic(err)

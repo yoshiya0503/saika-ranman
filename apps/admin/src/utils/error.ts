@@ -8,6 +8,7 @@ const messages: Record<string, string> = {
   "unsupported image type": "画像は PNG、JPEG、WebP のいずれかにしてください",
   "file is required": "画像を選んでください",
   "file is too large": "画像が大きすぎます",
+  "image is fully transparent": "何も描かれていない画像です",
   "image dimensions are too large": "画像の縦横が大きすぎます。縮小してから上げてください",
   "cannot change your own role or status": "自分自身の権限や状態は変えられません",
   "cannot delete yourself": "自分自身は削除できません",
