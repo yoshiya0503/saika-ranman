@@ -14,15 +14,21 @@
   --font-sans: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", system-ui, sans-serif;
 }
 
-/* 地に散らす桜の花びら(ロゴの花びらと同じ形)。金と深紅を、ごく薄く、まばらに置く */
+/* 地に散らす桜の花びら(ロゴの花びらと同じ形)。金と深紅を、ごく薄く、まばらに置く。
+   大きさの違う 3 枚を重ねる。1 枚ずつの縦横を互いに割り切れない長さにしてあるので、
+   同じ並びが目に見える間隔で繰り返さない。 */
 :root {
-  --pattern-petals: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 480 480'%3E%3Cpath d='M10 24C3 17 1 9 5 2l5 4 5-4c4 7 2 15-5 22z' fill='%23c9a227' fill-opacity='0.07' transform='translate%2870 60%29 rotate%2825%29 scale%281.5%29 translate%28-10 -12%29'/%3E%3Cpath d='M10 24C3 17 1 9 5 2l5 4 5-4c4 7 2 15-5 22z' fill='%23c8140f' fill-opacity='0.12' transform='translate%28300 40%29 rotate%28205%29 scale%281.0%29 translate%28-10 -12%29'/%3E%3Cpath d='M10 24C3 17 1 9 5 2l5 4 5-4c4 7 2 15-5 22z' fill='%23c9a227' fill-opacity='0.05' transform='translate%28420 150%29 rotate%28110%29 scale%281.2%29 translate%28-10 -12%29'/%3E%3Cpath d='M10 24C3 17 1 9 5 2l5 4 5-4c4 7 2 15-5 22z' fill='%23c9a227' fill-opacity='0.08' transform='translate%28190 170%29 rotate%28320%29 scale%280.9%29 translate%28-10 -12%29'/%3E%3Cpath d='M10 24C3 17 1 9 5 2l5 4 5-4c4 7 2 15-5 22z' fill='%23c8140f' fill-opacity='0.1' transform='translate%2860 290%29 rotate%28160%29 scale%281.1%29 translate%28-10 -12%29'/%3E%3Cpath d='M10 24C3 17 1 9 5 2l5 4 5-4c4 7 2 15-5 22z' fill='%23c9a227' fill-opacity='0.05' transform='translate%28330 300%29 rotate%2860%29 scale%281.6%29 translate%28-10 -12%29'/%3E%3Cpath d='M10 24C3 17 1 9 5 2l5 4 5-4c4 7 2 15-5 22z' fill='%23c9a227' fill-opacity='0.07' transform='translate%28200 400%29 rotate%28250%29 scale%281.0%29 translate%28-10 -12%29'/%3E%3Cpath d='M10 24C3 17 1 9 5 2l5 4 5-4c4 7 2 15-5 22z' fill='%23c8140f' fill-opacity='0.11' transform='translate%28430 410%29 rotate%2815%29 scale%280.8%29 translate%28-10 -12%29'/%3E%3C/svg%3E");
+  --petals-far: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1136 1072'%3E%3Cpath d='M10 24C3 17 1 9 5 2l5 4 5-4c4 7 2 15-5 22z' fill='%23c9a227' fill-opacity='0.045' transform='translate%28385 197%29 rotate%2845%29 scale%281.63%29 translate%28-10 -12%29'/%3E%3Cpath d='M10 24C3 17 1 9 5 2l5 4 5-4c4 7 2 15-5 22z' fill='%23c9a227' fill-opacity='0.045' transform='translate%28724 120%29 rotate%28226%29 scale%282.07%29 translate%28-10 -12%29'/%3E%3Cpath d='M10 24C3 17 1 9 5 2l5 4 5-4c4 7 2 15-5 22z' fill='%23c9a227' fill-opacity='0.045' transform='translate%28605 405%29 rotate%28208%29 scale%281.74%29 translate%28-10 -12%29'/%3E%3Cpath d='M10 24C3 17 1 9 5 2l5 4 5-4c4 7 2 15-5 22z' fill='%23c9a227' fill-opacity='0.045' transform='translate%28110 543%29 rotate%28351%29 scale%281.53%29 translate%28-10 -12%29'/%3E%3Cpath d='M10 24C3 17 1 9 5 2l5 4 5-4c4 7 2 15-5 22z' fill='%23c9a227' fill-opacity='0.045' transform='translate%28490 854%29 rotate%28309%29 scale%281.67%29 translate%28-10 -12%29'/%3E%3C/svg%3E");
+  --petals-mid: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 848 944'%3E%3Cpath d='M10 24C3 17 1 9 5 2l5 4 5-4c4 7 2 15-5 22z' fill='%23c9a227' fill-opacity='0.07' transform='translate%28173 632%29 rotate%28359%29 scale%281.20%29 translate%28-10 -12%29'/%3E%3Cpath d='M10 24C3 17 1 9 5 2l5 4 5-4c4 7 2 15-5 22z' fill='%23c9a227' fill-opacity='0.07' transform='translate%28525 454%29 rotate%28315%29 scale%281.15%29 translate%28-10 -12%29'/%3E%3Cpath d='M10 24C3 17 1 9 5 2l5 4 5-4c4 7 2 15-5 22z' fill='%23c9a227' fill-opacity='0.07' transform='translate%2852 363%29 rotate%2812%29 scale%281.03%29 translate%28-10 -12%29'/%3E%3Cpath d='M10 24C3 17 1 9 5 2l5 4 5-4c4 7 2 15-5 22z' fill='%23c9a227' fill-opacity='0.07' transform='translate%28488 108%29 rotate%28179%29 scale%280.95%29 translate%28-10 -12%29'/%3E%3Cpath d='M10 24C3 17 1 9 5 2l5 4 5-4c4 7 2 15-5 22z' fill='%23c8140f' fill-opacity='0.11' transform='translate%28224 86%29 rotate%28343%29 scale%281.05%29 translate%28-10 -12%29'/%3E%3C/svg%3E");
+  --petals-near: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 592 688'%3E%3Cpath d='M10 24C3 17 1 9 5 2l5 4 5-4c4 7 2 15-5 22z' fill='%23c9a227' fill-opacity='0.1' transform='translate%28276 566%29 rotate%2847%29 scale%280.74%29 translate%28-10 -12%29'/%3E%3Cpath d='M10 24C3 17 1 9 5 2l5 4 5-4c4 7 2 15-5 22z' fill='%23c8140f' fill-opacity='0.15' transform='translate%2866 216%29 rotate%28223%29 scale%280.69%29 translate%28-10 -12%29'/%3E%3Cpath d='M10 24C3 17 1 9 5 2l5 4 5-4c4 7 2 15-5 22z' fill='%23c9a227' fill-opacity='0.1' transform='translate%28523 441%29 rotate%28346%29 scale%280.60%29 translate%28-10 -12%29'/%3E%3Cpath d='M10 24C3 17 1 9 5 2l5 4 5-4c4 7 2 15-5 22z' fill='%23c8140f' fill-opacity='0.15' transform='translate%2864 577%29 rotate%28218%29 scale%280.58%29 translate%28-10 -12%29'/%3E%3C/svg%3E");
+  --petals: var(--petals-near), var(--petals-mid), var(--petals-far);
+  --petals-size: 37rem 43rem, 53rem 59rem, 71rem 67rem;
 }
 
-/* 自分の地の色を持つ帯にも、同じ花びらを散らす */
+/* 自分の地の色を持つ帯にも、同じ花びらを散らす。ページ全体でつながって見えるよう、位置は画面に合わせる */
 .pattern-petals {
-  background-image: var(--pattern-petals);
-  background-size: 30rem 30rem;
+  background-image: var(--petals);
+  background-size: var(--petals-size);
 }
 
 @layer base {
@@ -31,11 +37,11 @@
     scrollbar-gutter: stable;
     background-color: var(--color-ink-deep);
     /* 地に、桜の花びらをまばらに散らす。上のほうにだけ、深紅をうっすらにじませる */
-    background-image: radial-gradient(ellipse 80% 28rem at 50% 0, color-mix(in srgb, var(--color-crimson) 22%, transparent), transparent), var(--pattern-petals);
+    background-image: radial-gradient(ellipse 80% 28rem at 50% 0, color-mix(in srgb, var(--color-crimson) 22%, transparent), transparent), var(--petals);
     background-size:
       100% 100%,
-      30rem 30rem;
-    background-repeat: no-repeat, repeat;
+      var(--petals-size);
+    background-repeat: no-repeat, repeat, repeat, repeat;
     color: var(--color-paper);
     font-family: var(--font-sans);
     /* マウスカーソルを、矢印にロゴを添えた絵にする。数字はクリック位置で、矢印の先端。 */
