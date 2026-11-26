@@ -114,14 +114,32 @@
   background: linear-gradient(#211a17, #171717);
 }
 
-/* メンバーのカードは、乗せると枠と光がその人の色になる(光は、角を落とした形の外に出すので、枠の外側の要素に付ける) */
+/* メンバーのカードは、乗せると枠と光がその人の色になる。
+   光は、あらかじめぼかしておいた層を後ろに敷いておき、濃さだけを変える
+   (ぼかしや影そのものを動かすと、1 コマごとに描き直しになって、動きがカクつく)。 */
 .member-color:has(> .deco-frame) {
-  transition: filter 0.3s;
+  isolation: isolate;
+}
+
+.member-color:has(> .deco-frame)::before {
+  content: "";
+  position: absolute;
+  inset: 0.25rem;
+  z-index: -1;
+  border-radius: 1rem;
+  background: var(--member-bright);
+  filter: blur(1.1rem);
+  opacity: 0;
+  transition: opacity 0.3s;
+  will-change: opacity;
 }
 
 .member-color:has(> .deco-frame:is(:hover, :focus-visible)) {
   --deco-line: var(--member-bright);
-  filter: drop-shadow(0 0 0.9rem color-mix(in srgb, var(--member-bright) 55%, transparent));
+}
+
+.member-color:has(> .deco-frame:is(:hover, :focus-visible))::before {
+  opacity: 0.55;
 }
 
 /* 予定の並び。二重線で挟んだ、公演の告知ふう */
@@ -154,10 +172,24 @@
 }
 
 @media (hover: hover) {
+  /* 動かすのは、位置・大きさ・濃さだけにする(明るさの加工や影を動かすと、大きな絵を 1 コマごとに描き直すことになり、カクつく) */
   .hero-art {
     transition:
       transform 0.35s ease,
-      filter 0.35s ease;
+      opacity 0.35s ease;
+    will-change: transform, opacity;
+  }
+
+  /* その人の色の光。あらかじめ後ろに敷いておき、乗せたときに濃さだけを変える */
+  .hero-member::before {
+    content: "";
+    position: absolute;
+    inset: 8% -6% 4%;
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--member-bright) 55%, transparent), transparent);
+    opacity: 0;
+    transition: opacity 0.35s ease;
+    will-change: opacity;
+    pointer-events: none;
   }
 
   .hero-caption {
@@ -170,7 +202,7 @@
   }
 
   .hero-lineup:has(.hero-member:is(:hover, :focus-visible)) .hero-member:not(:hover, :focus-visible) .hero-art {
-    filter: brightness(0.4) saturate(0.6);
+    opacity: 0.3;
   }
 
   .hero-member:is(:hover, :focus-visible) {
@@ -178,9 +210,12 @@
     outline: none;
   }
 
+  .hero-member:is(:hover, :focus-visible)::before {
+    opacity: 1;
+  }
+
   .hero-member:is(:hover, :focus-visible) .hero-art {
     transform: translateY(-0.75rem) scale(1.05);
-    filter: drop-shadow(0 0 1.5rem color-mix(in srgb, var(--member-bright) 65%, transparent));
   }
 
   .hero-member:is(:hover, :focus-visible) .hero-caption {
