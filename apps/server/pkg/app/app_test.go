@@ -224,4 +224,9 @@ func TestBasicAuthLocksEverythingButTheHealthCheck(t *testing.T) {
 		assert.Equal(t, http.StatusOK, request(path, func(r *http.Request) { r.SetBasicAuth("saika", "secret") }), path)
 	}
 	assert.Equal(t, http.StatusOK, request("/healthz", nil), "死活監視は鍵なしで通る")
+
+	// 手で打つときのゆれは通す: 前後の空白、大文字、全角、ハイフンに似た線
+	for _, auth := range [][2]string{{"Saika ", "secret"}, {"ｓａｉｋａ", " SECRET"}} {
+		assert.Equal(t, http.StatusOK, request("/", func(r *http.Request) { r.SetBasicAuth(auth[0], auth[1]) }), auth)
+	}
 }
