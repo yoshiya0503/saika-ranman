@@ -5,7 +5,7 @@ import DocSection from '../components/DocSection.astro';
 import OshiKeyword from '../components/OshiKeyword.astro';
 import OshiRewards from '../components/OshiRewards.astro';
 import Paragraphs from '../components/Paragraphs.astro';
-import { getAbout } from '../data/about';
+import { getAbout, hasRewards } from '../data/about';
 import { getMembers, inHeroOrder } from '../data/members';
 import { MEMBERS_URL, SITE_NAME } from '../consts';
 
@@ -55,7 +55,7 @@ const league = about.league_name || 'リーグ';
     </DocSection>
 
     {
-      about.oshi_rewards.length > 0 && (
+      hasRewards(about) && (
         <DocSection title="推しコメの特典" id="rewards">
           <p>推しコメをしてくださった節の数に応じて、お礼の特典をご用意しています。</p>
           <OshiRewards about={about} />

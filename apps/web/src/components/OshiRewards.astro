@@ -1,23 +1,40 @@
 ---
-// 推しコメの特典。回数と内容の並びと、添える文。管理画面の「チーム紹介」で書き換える。
+// 推しコメの特典。いちばんの特典を大きく、その横(スマホでは下)に回数ごとの特典を並べる。
+// 中身は管理画面の「チーム紹介」で書き換える。
 import Paragraphs from './Paragraphs.astro';
 import type { About } from '../data/about';
 
 interface Props {
   about: About;
+  /** 横に広く使える場所では、いちばんの特典と回数ごとの特典を左右に並べる */
+  wide?: boolean;
 }
 
-const { about } = Astro.props;
+const { about, wide } = Astro.props;
 ---
 
-<dl class="bill">
+<div class:list={['grid gap-8', wide && 'lg:grid-cols-2 lg:items-stretch']}>
   {
-    about.oshi_rewards.map((reward) => (
-      <div class="flex items-baseline gap-5 border-b border-gold/20 px-5 py-4 last:border-b-0 sm:gap-8 sm:px-8">
-        <dt class="w-14 shrink-0 font-serif text-xl font-bold text-gold sm:w-16 sm:text-2xl">{reward.label}</dt>
-        <dd class="font-serif font-bold sm:text-lg">{reward.value}</dd>
+    about.oshi_special_title && (
+      <div class="oshi-special relative flex flex-col items-center justify-center border-2 border-gold px-6 py-10 text-center outline outline-1 outline-offset-4 outline-gold/45">
+        <p class="bg-gold px-4 py-1 text-xs font-bold tracking-[0.4em] text-ink-deep">いちばんの特典</p>
+        <p class="mt-6 font-serif text-3xl leading-snug font-bold text-balance [word-break:auto-phrase] text-paper sm:text-4xl">{about.oshi_special_title}</p>
+        <div class="mx-auto mt-5 h-px w-16 bg-gold"></div>
+        <p class="mt-5 max-w-md leading-loose whitespace-pre-line text-paper/85">{about.oshi_special_description}</p>
       </div>
-    ))
+    )
   }
-</dl>
+  {
+    about.oshi_rewards.length > 0 && (
+      <dl class="bill self-center">
+        {about.oshi_rewards.map((reward) => (
+          <div class="flex items-baseline gap-5 border-b border-gold/20 px-5 py-4 last:border-b-0 sm:gap-8 sm:px-8">
+            <dt class="w-14 shrink-0 font-serif text-xl font-bold text-gold sm:w-16 sm:text-2xl">{reward.label}</dt>
+            <dd class="font-serif font-bold sm:text-lg">{reward.value}</dd>
+          </div>
+        ))}
+      </dl>
+    )
+  }
+</div>
 <Paragraphs text={about.oshi_reward_note} />

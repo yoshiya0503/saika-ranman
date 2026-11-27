@@ -1,7 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import OshiKeyword from '../components/OshiKeyword.astro';
-import { getAbout } from '../data/about';
+import { getAbout, hasRewards } from '../data/about';
 import { SITE_NAME } from '../consts';
 
 // 操作がない間に自動で流れる速さ(1 秒あたりのピクセル数)
@@ -30,7 +30,7 @@ const about = await getAbout();
       )
     }
     {
-      about.oshi_rewards.length > 0 && (
+      hasRewards(about) && (
         <p class="mt-6 text-sm">
           <a href="/about/#rewards" class="text-paper/60 transition-colors hover:text-gold">推しコメの特典を見る →</a>
         </p>

@@ -16,7 +16,10 @@ export interface About extends BaseModel {
   oshi_description: string;
   // 推しコメの特典。「3回 / オリジナルスマホ壁紙」のような、回数と内容
   oshi_rewards: { label: string; value: string }[];
-  // 特典の下に添える文
+  // いちばんの特典 (総数で決まるものなど)。大きく出す。名前が空なら出さない
+  oshi_special_title: string;
+  oshi_special_description: string;
+  // 特典の下に添える文 (受け取り方など)
   oshi_reward_note: string;
 }
 

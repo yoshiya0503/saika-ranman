@@ -9,7 +9,8 @@ import { getNews } from '../data/news';
 import { getUpcomingEvents } from '../data/events';
 import OshiKeyword from '../components/OshiKeyword.astro';
 import Paragraphs from '../components/Paragraphs.astro';
-import { getAbout } from '../data/about';
+import OshiRewards from '../components/OshiRewards.astro';
+import { getAbout, hasRewards } from '../data/about';
 import { SITE_NAME } from '../consts';
 
 const members = await getMembers();
@@ -91,6 +92,18 @@ const heroMembers = inHeroOrder(members).filter(heroImage);
       }
     </div>
   </section>
+
+  {
+    hasRewards(about) && (
+      <section class="mx-auto max-w-6xl px-4 pt-20">
+        <SectionHeading en="REWARD" title="推しコメの特典" />
+        <div class="reveal mt-8 space-y-4 leading-loose text-paper/85">
+          <OshiRewards about={about} wide />
+        </div>
+        <a href="/about/#oshi" class="reveal mt-6 inline-block text-sm text-paper/60 hover:text-gold">推しコメとは →</a>
+      </section>
+    )
+  }
 
   <section class="mx-auto max-w-6xl px-4 py-20">
     <SectionHeading en="NEWS" title="ニュース" />

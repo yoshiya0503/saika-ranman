@@ -153,6 +153,14 @@ ul.bill:not(:has(> li:not([hidden]))) {
   display: none;
 }
 
+/* いちばんの特典。深紅の光を敷いて、ほかの特典より前に出す */
+.oshi-special {
+  background:
+    radial-gradient(ellipse at 50% 0, color-mix(in srgb, var(--color-crimson-bright) 45%, transparent), transparent 70%),
+    color-mix(in srgb, var(--color-crimson) 35%, var(--color-ink-deep));
+  box-shadow: 0 0 3rem color-mix(in srgb, var(--color-crimson-bright) 30%, transparent);
+}
+
 /* メンバーカラー。--member を決めた要素に付ける。
    暗い色は、線や光に使うと背景に沈むので、明るさを底上げした --member-bright を線・光・文字に使う。 */
 .member-color {

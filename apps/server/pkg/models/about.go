@@ -31,14 +31,17 @@ type About struct {
 	OshiDescription string `gorm:"not null" json:"oshi_description" validate:"max=5000"`
 	// 推しコメの特典。並び順どおりに出す
 	OshiRewards []OshiReward `gorm:"type:jsonb;serializer:json;not null" json:"oshi_rewards" validate:"dive"`
-	// 特典の下に添える文 (総数での特典、受け取り方など)
+	// いちばんの特典 (総数で決まるものなど)。回数ごとの特典とは別に、大きく出す。Title が空なら出さない
+	OshiSpecialTitle       string `gorm:"not null" json:"oshi_special_title" validate:"max=200"`
+	OshiSpecialDescription string `gorm:"not null" json:"oshi_special_description" validate:"max=1000"`
+	// 特典の下に添える文 (受け取り方など)
 	OshiRewardNote string `gorm:"not null" json:"oshi_reward_note" validate:"max=2000"`
 }
 
 func (About) TableName() string { return "about" }
 
 // AboutWritable は管理画面から書ける列。
-var AboutWritable = []string{"Summary", "Description", "LeagueName", "LeagueURL", "LeagueDescription", "OshiDescription", "OshiRewards", "OshiRewardNote"}
+var AboutWritable = []string{"Summary", "Description", "LeagueName", "LeagueURL", "LeagueDescription", "OshiDescription", "OshiRewards", "OshiSpecialTitle", "OshiSpecialDescription", "OshiRewardNote"}
 
 func (a *About) Normalize() {
 	a.Summary = strings.TrimSpace(a.Summary)
@@ -48,6 +51,8 @@ func (a *About) Normalize() {
 	a.LeagueDescription = strings.TrimSpace(a.LeagueDescription)
 	a.OshiDescription = strings.TrimSpace(a.OshiDescription)
 	a.OshiRewardNote = strings.TrimSpace(a.OshiRewardNote)
+	a.OshiSpecialTitle = strings.TrimSpace(a.OshiSpecialTitle)
+	a.OshiSpecialDescription = strings.TrimSpace(a.OshiSpecialDescription)
 	// 回数も内容もない行は捨てる。応答で null ではなく [] になる
 	a.OshiRewards = lo.FilterMap(a.OshiRewards, func(r OshiReward, _ int) (OshiReward, bool) {
 		r.Label, r.Value = strings.TrimSpace(r.Label), strings.TrimSpace(r.Value)

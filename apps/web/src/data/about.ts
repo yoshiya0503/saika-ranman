@@ -13,7 +13,10 @@ export interface About {
   oshi_description: string;
   /** 推しコメの特典。回数(label)と内容(value) */
   oshi_rewards: { label: string; value: string }[];
-  /** 特典の下に添える文 */
+  /** いちばんの特典(総数で決まるものなど)。大きく出す。名前が空なら出さない */
+  oshi_special_title: string;
+  oshi_special_description: string;
+  /** 特典の下に添える文(受け取り方など) */
   oshi_reward_note: string;
   /** 応援の合言葉(リーグの公式配信のチャットに書くと 1 票になる言葉)。チームが未登録なら空 */
   oshi_phrase: string;
@@ -26,4 +29,9 @@ export function getAbout(): Promise<About> {
 /** 文章を、空行で段落に分ける。 */
 export function paragraphs(text: string): string[] {
   return text.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
+}
+
+/** 特典が 1 つでもあるか(無ければ、特典の段ごと出さない)。 */
+export function hasRewards(about: About): boolean {
+  return about.oshi_rewards.length > 0 || about.oshi_special_title !== '';
 }
