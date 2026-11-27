@@ -4,6 +4,7 @@ import LiveLink from '../../components/LiveLink.astro';
 import MemberLinks from '../../components/MemberLinks.astro';
 import MemberSlider from '../../components/MemberSlider.astro';
 import { accentColor, getMembers } from '../../data/members';
+import { MEMBERS_URL } from '../../consts';
 
 const members = await getMembers();
 const member = members.find((m) => m.slug === Astro.params.slug);
@@ -12,7 +13,7 @@ if (!member) return Astro.rewrite('/404');
 
 <Layout title={member.name}>
   <nav class="mx-auto max-w-6xl px-4 pt-6">
-    <a href="/members/" class="inline-block py-1 text-sm text-paper/60 transition-colors hover:text-gold">← メンバー一覧へ</a>
+    <a href={MEMBERS_URL} class="inline-block py-1 text-sm text-paper/60 transition-colors hover:text-gold">← メンバー一覧へ</a>
   </nav>
   <div
     class="member-color mx-auto grid max-w-6xl items-center gap-8 px-4 pt-6 pb-12 md:grid-cols-2"

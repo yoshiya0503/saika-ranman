@@ -16,7 +16,8 @@ const { events, empty, limit } = Astro.props;
 
 {/* 二重線で挟んだ、公演の告知ふうの並び(global.css の .bill) */}
 <ul data-upcoming data-upcoming-limit={limit} class="bill">
-  {events.map((event) => <EventItem event={event} />)}
+  {/* 件数を絞る並びは、最初からその件数だけを出しておく(全部出してから画面側で隠すと、ページの高さが大きく動く) */}
+  {events.map((event, i) => <EventItem event={event} hidden={limit !== undefined && i >= limit} />)}
 </ul>
 <p data-upcoming-empty hidden={events.length > 0} class="reveal text-paper/70">{empty}</p>
 

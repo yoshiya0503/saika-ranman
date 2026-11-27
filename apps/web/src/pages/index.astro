@@ -110,7 +110,8 @@ const heroMembers = inHeroOrder(members).filter(heroImage);
     </div>
   </section>
 
-  <section class="mx-auto max-w-6xl px-4 py-20">
+  {/* メニューの「メンバー」と、個別ページの「メンバー一覧へ」の行き先 */}
+  <section id="members" class="mx-auto max-w-6xl scroll-mt-28 px-4 py-20 sm:scroll-mt-16">
     <SectionHeading en="MEMBER" title="メンバー" />
     <div class="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
       {members.map((member) => <MemberCard member={member} />)}

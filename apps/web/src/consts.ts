@@ -1,16 +1,20 @@
 export const SITE_NAME = '彩華爛漫';
 export const SITE_DESCRIPTION = '「彩華爛漫」の公式サイト';
 
-export const NAV_ITEMS = [
+/** メンバーの一覧(トップのメンバーの段) */
+export const MEMBERS_URL = '/#members';
+
+export const NAV_ITEMS: { href: string; label: string; en: string; match?: string }[] = [
   { href: '/', label: 'ホーム', en: 'HOME' },
   { href: '/about/', label: 'チーム紹介', en: 'ABOUT' },
   { href: '/news/', label: 'ニュース', en: 'NEWS' },
-  { href: '/members/', label: 'メンバー', en: 'MEMBER' },
+  // メンバーの一覧はトップにあるので、別のページにせず、トップのその場所へ送る。match は、個別ページにいるときに印を付けるため
+  { href: MEMBERS_URL, label: 'メンバー', en: 'MEMBER', match: '/members/' },
   { href: '/events/', label: 'イベント', en: 'EVENT' },
   { href: '/streams/', label: '配信ポータル', en: 'STREAMS' },
   { href: '/schedule/', label: 'スケジュール', en: 'SCHEDULE' },
   { href: '/oshi-thanks/', label: '推しコメ', en: 'THANKS' },
-] as const;
+];
 
 export const X_HANDLE = '_SaikaRanman_';
 export const X_URL = `https://x.com/${X_HANDLE}`;

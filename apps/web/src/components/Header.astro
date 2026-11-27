@@ -5,7 +5,7 @@ import logo from '../assets/logo.webp';
 import { NAV_ITEMS, SITE_NAME, X_URL } from '../consts';
 
 const path = Astro.url.pathname;
-const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
+const isCurrent = (item: (typeof NAV_ITEMS)[number]) => (item.href === '/' ? path === '/' : path.startsWith(item.match ?? item.href));
 ---
 
 <header class="sticky top-0 z-50 border-b border-gold/30 bg-ink-deep/90 backdrop-blur">
@@ -21,7 +21,7 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWi
             <li>
               <a
                 href={item.href}
-                aria-current={isCurrent(item.href) ? 'page' : undefined}
+                aria-current={isCurrent(item) ? 'page' : undefined}
                 class="border-b-2 border-transparent py-1 transition-colors hover:text-gold aria-[current=page]:border-crimson-bright aria-[current=page]:text-gold"
               >
                 {item.label}

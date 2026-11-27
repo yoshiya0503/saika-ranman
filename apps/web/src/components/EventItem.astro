@@ -5,12 +5,14 @@ import { KIND_LABELS, until, type Event } from '../data/events';
 
 interface Props {
   event: Event;
+  /** 最初は隠しておく(件数を絞る並びの、後ろのほう)。出すかどうかは hide-past.ts が決め直す */
+  hidden?: boolean;
 }
 
-const { event } = Astro.props;
+const { event, hidden } = Astro.props;
 ---
 
-<li data-until={until(event)} class="reveal flex flex-col gap-3 border-b border-gold/20 px-5 py-6 last:border-b-0 sm:flex-row sm:items-center sm:gap-10 sm:px-8">
+<li data-until={until(event)} hidden={hidden} class="reveal flex flex-col gap-3 border-b border-gold/20 px-5 py-6 last:border-b-0 sm:flex-row sm:items-center sm:gap-10 sm:px-8">
   <div class="shrink-0 sm:w-44">
     <p class="font-serif text-3xl text-gold">{formatDay(event.starts_at)}</p>
     <p class="mt-1 text-sm tracking-wider text-paper/70">

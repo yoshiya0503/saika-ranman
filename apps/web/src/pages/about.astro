@@ -6,7 +6,7 @@ import OshiKeyword from '../components/OshiKeyword.astro';
 import Paragraphs from '../components/Paragraphs.astro';
 import { getAbout } from '../data/about';
 import { getMembers, inHeroOrder } from '../data/members';
-import { SITE_NAME } from '../consts';
+import { MEMBERS_URL, SITE_NAME } from '../consts';
 
 // 文章は管理画面の「チーム紹介」で書き換える
 const [about, allMembers] = await Promise.all([getAbout(), getMembers()]);
@@ -31,7 +31,7 @@ const league = about.league_name || 'リーグ';
           ))
         }
       </ul>
-      <p><a href="/members/" class="text-sm text-paper/60 transition-colors hover:text-gold">メンバーのプロフィールへ →</a></p>
+      <p><a href={MEMBERS_URL} class="text-sm text-paper/60 transition-colors hover:text-gold">メンバーのプロフィールへ →</a></p>
     </DocSection>
 
     <DocSection title={`${league}とは`}>

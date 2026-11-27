@@ -240,6 +240,11 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  /* 同じページの中の移動(メニューの「メンバー」など)は、滑らかに送る */
+  html {
+    scroll-behavior: smooth;
+  }
+
   .live-dot {
     animation: live-pulse 1.4s ease-in-out infinite;
   }
