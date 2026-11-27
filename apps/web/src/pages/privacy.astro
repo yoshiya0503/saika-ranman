@@ -1,0 +1,52 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PageHeading from '../components/PageHeading.astro';
+import DocSection from '../components/DocSection.astro';
+import { LEAGUE_NAME, SITE_NAME } from '../consts';
+---
+
+<Layout title="プライバシーポリシー" description={`${SITE_NAME}公式サイトでの、情報の取り扱いについて`}>
+  <PageHeading en="PRIVACY" title="プライバシーポリシー" />
+  <div class="mx-auto max-w-3xl space-y-16 px-4 pb-24">
+    <p class="leading-loose text-paper/85">
+      {SITE_NAME}(以下「当チーム」)は、公式サイト(以下「本サイト」)での情報の取り扱いについて、次のとおり定めます。
+    </p>
+
+    <DocSection title="本サイトが集める情報">
+      <p>
+        本サイトは、アクセス解析や広告のための Cookie を使っていません。お名前やメールアドレスを入力していただく欄もありません。
+      </p>
+      <p>
+        サーバーには、安定して動かすために、アクセスの記録(日時、開いたページ、IP アドレス、ブラウザの種類)が一定の期間残ります。この記録は、不具合や不正なアクセスを調べるためだけに使います。
+      </p>
+    </DocSection>
+
+    <DocSection title="推しコメ Thanks に載せるお名前">
+      <p>
+        {LEAGUE_NAME}の公式配信のチャットに、当チームへの推しコメントを書いてくださった方の YouTube の表示名を、「推しコメ Thanks」に載せています。もとになるのは、配信のチャットで誰でも見られる情報です。
+      </p>
+      <p>
+        お名前を載せてほしくない場合は、<a href="/about/#contact" class="text-gold underline-offset-4 hover:underline">お問い合わせ</a>からお知らせください。確認のうえ、取り下げます。
+      </p>
+    </DocSection>
+
+    <DocSection title="お問い合わせでいただいた情報">
+      <p>
+        お問い合わせでいただいた内容は、お返事と対応のためだけに使います。法令にもとづく場合を除き、ご本人の同意なく第三者に渡すことはありません。
+      </p>
+    </DocSection>
+
+    <DocSection title="外部のサービス">
+      <p>
+        本サイトには、YouTube や X など、外部のサービスの画像やリンクを載せています。それらを表示したり開いたりしたときの情報の取り扱いは、各サービスのプライバシーポリシーに従います。
+      </p>
+    </DocSection>
+
+    <DocSection title="このポリシーの変更">
+      <p>
+        このポリシーの内容は、必要に応じて、予告なく変えることがあります。変えたあとの内容は、このページに載せた時点から適用されます。
+      </p>
+      <p class="text-sm text-paper/60">2026年11月27日 制定</p>
+    </DocSection>
+  </div>
+</Layout>

@@ -1,0 +1,20 @@
+---
+// 文章のページ(チーム紹介、決まりごと、プライバシーポリシー)の 1 区切り。見出しと本文。
+interface Props {
+  title: string;
+  /** ページ内リンクの行き先にするときの名前(/about/#contact など) */
+  id?: string;
+}
+
+const { title, id } = Astro.props;
+---
+
+<section id={id} class="doc-section reveal scroll-mt-28">
+  <h2 class="flex items-center gap-3 font-serif text-xl font-bold tracking-[0.15em] sm:text-2xl">
+    <span class="size-2 shrink-0 rotate-45 border border-gold" aria-hidden="true"></span>
+    {title}
+  </h2>
+  <div class="mt-5 space-y-4 leading-loose text-paper/85">
+    <slot />
+  </div>
+</section>

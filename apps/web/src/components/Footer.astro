@@ -1,11 +1,24 @@
 ---
 import XIcon from './XIcon.astro';
-import { SITE_NAME, X_URL } from '../consts';
+import { FOOTER_ITEMS, SITE_NAME, X_URL } from '../consts';
 ---
 
-<footer class="flex items-center justify-center gap-4 pattern-petals border-t border-gold/30 bg-ink px-4 py-8 text-xs text-paper/60">
-  <p>&copy; {new Date().getFullYear()} {SITE_NAME}</p>
-  <a href={X_URL} target="_blank" rel="noopener noreferrer" aria-label="公式X" class="transition-colors hover:text-gold">
-    <XIcon class="size-3.5" />
-  </a>
+<footer class="pattern-petals border-t border-gold/30 bg-ink px-4 py-8 text-xs text-paper/60">
+  <nav aria-label="このサイトについて">
+    <ul class="flex flex-wrap justify-center gap-x-6 gap-y-2">
+      {
+        FOOTER_ITEMS.map((item) => (
+          <li>
+            <a href={item.href} class="transition-colors hover:text-gold">{item.label}</a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+  <div class="mt-6 flex items-center justify-center gap-4">
+    <p>&copy; {new Date().getFullYear()} {SITE_NAME}</p>
+    <a href={X_URL} target="_blank" rel="noopener noreferrer" aria-label="公式X" class="transition-colors hover:text-gold">
+      <XIcon class="size-3.5" />
+    </a>
+  </div>
 </footer>

@@ -1,0 +1,65 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PageHeading from '../components/PageHeading.astro';
+import DocSection from '../components/DocSection.astro';
+import { getMembers } from '../data/members';
+import { SITE_NAME } from '../consts';
+
+// プロフィールの「FAタグ」を、そのまま一覧にする(管理画面で変えれば、ここも変わる)
+const tags = (await getMembers()).flatMap((member) => {
+  const tag = member.details.find((detail) => detail.label.includes('FA'))?.value;
+  return tag ? [{ member, tag }] : [];
+});
+---
+
+<Layout title="ファンアートの決まりごと" description={`${SITE_NAME}のファンアートや二次創作についての決まりごと`}>
+  <PageHeading en="GUIDELINES" title="ファンアートの決まりごと" />
+  <div class="mx-auto max-w-3xl space-y-16 px-4 pb-24">
+    <p class="leading-loose text-paper/85">
+      {SITE_NAME}とメンバーのファンアートや二次創作は、いつでも歓迎しています。みんなが気持ちよく楽しめるよう、次のことをお願いします。
+    </p>
+
+    {
+      tags.length > 0 && (
+        <DocSection title="ファンアートのタグ">
+          <p>X などに投稿するときは、メンバーごとのタグを付けてもらえると、本人が見つけやすくなります。</p>
+          <dl class="grid gap-x-8 gap-y-2 sm:grid-cols-2">
+            {tags.map(({ member, tag }) => (
+              <div class="flex items-baseline justify-between gap-4 border-b border-gold/20 py-2">
+                <dt class="font-serif font-bold">{member.name}</dt>
+                <dd class="text-gold-soft">{tag}</dd>
+              </div>
+            ))}
+          </dl>
+        </DocSection>
+      )
+    }
+
+    <DocSection title="作品の紹介について">
+      <p>
+        タグを付けて投稿された作品は、配信のサムネイルや配信の中、SNS などで、お名前を添えて紹介させていただくことがあります。使ってほしくない場合は、投稿にその旨を書いてください。
+      </p>
+    </DocSection>
+
+    <DocSection title="ご遠慮いただきたいこと">
+      <ul class="list-disc space-y-1 pl-5">
+        <li>メンバーやほかの人を傷つける内容、名誉を損なう内容</li>
+        <li>過度に性的な表現、過度に暴力的な表現</li>
+        <li>政治や宗教の主張、法律に反する内容に結び付けること</li>
+        <li>公式のものだと誤解される形で出すこと</li>
+        <li>メンバーの立ち絵やロゴなど、公式の画像をそのまま転載したり、加工して配ったりすること</li>
+        <li>公式の画像やメンバーの声を、AI に学習させること</li>
+        <li>売ることを目的にした利用(個人で楽しむ範囲を超えるものは、先にご相談ください)</li>
+      </ul>
+    </DocSection>
+
+    <DocSection title="そのほか">
+      <p>
+        問題があると判断した作品には、取り下げをお願いすることがあります。この決まりごとは、予告なく変わることがあります。
+      </p>
+      <p>
+        迷ったときや、ここに書かれていない使い方をしたいときは、<a href="/about/#contact" class="text-gold underline-offset-4 hover:underline">お問い合わせ</a>からご相談ください。
+      </p>
+    </DocSection>
+  </div>
+</Layout>

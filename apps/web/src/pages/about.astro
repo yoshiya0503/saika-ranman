@@ -1,0 +1,85 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PageHeading from '../components/PageHeading.astro';
+import DocSection from '../components/DocSection.astro';
+import XIcon from '../components/XIcon.astro';
+import { getMembers, inHeroOrder } from '../data/members';
+import { LEAGUE_NAME, LEAGUE_URL, OSHI_KEYWORD, SITE_NAME, X_HANDLE, X_URL } from '../consts';
+
+const members = inHeroOrder(await getMembers());
+---
+
+<Layout title="チーム紹介" description={`${SITE_NAME}は、麻雀リーグ「${LEAGUE_NAME}」に参加しているチームです。`}>
+  <PageHeading en="ABOUT" title="チーム紹介" />
+  <div class="mx-auto max-w-3xl space-y-16 px-4 pb-24">
+    <DocSection title={`${SITE_NAME}とは`}>
+      <p>
+        {SITE_NAME}(さいからんまん)は、配信者の麻雀リーグ「{LEAGUE_NAME}」に、第7シーズンから参加しているチームです。歌劇団をイメージした5人で、卓の上の一局一局を舞台に、毎週の対局に臨みます。
+      </p>
+      <ul class="grid gap-x-8 gap-y-2 sm:grid-cols-2">
+        {
+          members.map((member) => (
+            <li>
+              <a href={`/members/${member.slug}/`} class="group flex items-baseline gap-3 py-1">
+                <span class="font-serif text-xs tracking-[0.3em] text-gold-soft">{member.title}</span>
+                <span class="font-serif font-bold transition-colors group-hover:text-gold">{member.name}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <p><a href="/members/" class="text-sm text-paper/60 transition-colors hover:text-gold">メンバーのプロフィールへ →</a></p>
+    </DocSection>
+
+    <DocSection title={`${LEAGUE_NAME}とは`}>
+      <p>
+        配信者どうしがチームを組んで戦う、麻雀のリーグ戦です。第7シーズンは12チームが参加し、2026年11月29日から2027年4月11日まで、全18節を戦います。
+      </p>
+      <p>
+        対局は毎週日曜の21時から。リーグの公式配信のほか、メンバーそれぞれの視点の配信でも応援できます。
+      </p>
+      <p class="flex flex-wrap gap-x-8 gap-y-2 text-sm">
+        <a href="/schedule/" class="text-paper/60 transition-colors hover:text-gold">対局のスケジュールへ →</a>
+        <a href={LEAGUE_URL} target="_blank" rel="noopener noreferrer" class="text-paper/60 transition-colors hover:text-gold">{LEAGUE_NAME}の公式サイトへ →</a>
+      </p>
+    </DocSection>
+
+    <DocSection title="推しコメとは" id="oshi">
+      <p>
+        {LEAGUE_NAME}には、見ている人がチームを応援できる「推しコメント」という仕組みがあります。リーグの公式配信のチャットに、応援したいチームの合言葉を書くと、そのチームに1票が入ります。
+      </p>
+      <p class="border-y border-gold/40 py-6 text-center">
+        <span class="block text-xs tracking-[0.4em] text-gold">{SITE_NAME}の合言葉</span>
+        <span class="mt-2 block font-serif text-3xl font-bold tracking-[0.2em] text-paper">{OSHI_KEYWORD}</span>
+      </p>
+      <ul class="list-disc space-y-1 pl-5">
+        <li>書く場所は、リーグの公式配信のチャットです(メンバー個人の配信のチャットは数えられません)。</li>
+        <li>1回の配信につき、1人1票です。同じ配信で何度書いても1票になります。</li>
+        <li>シーズンを通した票の平均が多かった上位3チームが、「最推しチーム賞」として表彰されます。</li>
+      </ul>
+      <p>
+        推しコメをくださった皆さまのお名前は、感謝を込めて「推しコメ Thanks」に載せています。
+      </p>
+      <p><a href="/oshi-thanks/" class="text-sm text-paper/60 transition-colors hover:text-gold">推しコメ Thanks へ →</a></p>
+    </DocSection>
+
+    <DocSection title="お問い合わせ" id="contact">
+      <p>
+        {SITE_NAME}へのご連絡は、チームの公式Xのダイレクトメッセージで受け付けています。
+      </p>
+      <p>
+        <a
+          href={X_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-3 border border-gold px-6 py-3 text-sm tracking-[0.2em] text-gold transition-colors hover:bg-gold hover:text-ink-deep"
+        >
+          <XIcon class="size-4" />@{X_HANDLE}
+        </a>
+      </p>
+      <p class="text-sm text-paper/60">
+        メンバー個人へのご連絡は、それぞれのプロフィールにあるリンクからお願いします。内容によっては、お返事できない場合があります。
+      </p>
+    </DocSection>
+  </div>
+</Layout>
