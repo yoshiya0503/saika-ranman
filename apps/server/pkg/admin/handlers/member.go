@@ -80,7 +80,7 @@ func (h *MemberHandler) Update(c fiber.Ctx) error {
 	return c.JSON(member)
 }
 
-// Delete はメンバーを消す。立ち絵の行は一緒に消え (ON DELETE CASCADE)、ファイルもここで消す。
+// Delete はメンバーを消す。立ち絵の行は一緒に消え (ON DELETE CASCADE)、立ち絵とトップの絵のファイルもここで消す。
 func (h *MemberHandler) Delete(c fiber.Ctx) error {
 	id, err := h.ParseID(c)
 	if err != nil {
@@ -95,6 +95,9 @@ func (h *MemberHandler) Delete(c fiber.Ctx) error {
 	}
 	for _, image := range member.Images {
 		deleteImage(c, image.Image)
+	}
+	if member.HeroImage != nil {
+		deleteImage(c, *member.HeroImage)
 	}
 	return c.SendStatus(fiber.StatusNoContent)
 }
@@ -170,6 +173,40 @@ func (h *MemberHandler) ReorderImages(c fiber.Ctx) error {
 		if _, err := gorm.G[models.MemberImage](appctx.From(c).DB()).Where("id = ?", imageID).Update(c.Context(), "sort_order", i+1); err != nil {
 			return err
 		}
+	}
+	if member, err = h.find(c, id); err != nil {
+		return err
+	}
+	return c.JSON(member)
+}
+
+// UploadHeroImage はトップの整列に使う絵を差し替える (multipart の file)。
+func (h *MemberHandler) UploadHeroImage(c fiber.Ctx) error {
+	return h.heroImage(c, true)
+}
+
+// DeleteHeroImage はトップの整列に使う絵を消す。トップには立ち絵の 1 枚目が出るようになる。
+func (h *MemberHandler) DeleteHeroImage(c fiber.Ctx) error {
+	return h.heroImage(c, false)
+}
+
+func (h *MemberHandler) heroImage(c fiber.Ctx, upload bool) error {
+	id, err := h.ParseID(c)
+	if err != nil {
+		return err
+	}
+	member, err := h.find(c, id)
+	if err != nil {
+		return err
+	}
+	var url string
+	if upload {
+		if url, err = h.SaveImage(c); err != nil {
+			return err
+		}
+	}
+	if _, err := setImage[models.Member](c, id, "hero_image", member.HeroImage, url); err != nil {
+		return err
 	}
 	if member, err = h.find(c, id); err != nil {
 		return err

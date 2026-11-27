@@ -225,8 +225,41 @@ func TestMemberImages(t *testing.T) {
 		assert.Equal(t, http.StatusNotFound, do(t, a, http.MethodDelete, path+"/1", nil, owner).StatusCode)
 	})
 
+	var hero string
+	t.Run("hero image", func(t *testing.T) {
+		const heroPath = "/admin/v1/members/1/hero-image"
+		res := do(t, a, http.MethodPut, "/admin/v1/members/1", `{"slug":"miki","name":"紬華ミキ","hero_image":"https://evil.example/x.png"}`, owner)
+		assert.Nil(t, decode[models.Member](t, res).HeroImage, "外部の URL をトップの絵に差し込めない")
+
+		res = do(t, a, http.MethodPost, heroPath, imageUpload(t, png), owner)
+		require.Equal(t, http.StatusOK, res.StatusCode)
+		first := decode[models.Member](t, res)
+		require.NotNil(t, first.HeroImage)
+		assert.Len(t, first.Images, 2, "立ち絵はそのまま")
+
+		res = do(t, a, http.MethodPost, heroPath, imageUpload(t, png), owner)
+		hero = *decode[models.Member](t, res).HeroImage
+		assert.NotEqual(t, *first.HeroImage, hero, "差し替えると URL が変わる")
+		assert.NoFileExists(t, file(*first.HeroImage), "前の絵のファイルは消える")
+
+		res = do(t, a, http.MethodPut, "/admin/v1/members/1", `{"slug":"miki","name":"紬華ミキ"}`, owner)
+		assert.Equal(t, hero, *decode[models.Member](t, res).HeroImage, "メンバーを保存してもトップの絵はそのまま")
+		public := decode[[]models.Member](t, do(t, a, http.MethodGet, "/api/v1/members", nil))
+		assert.Equal(t, hero, lo.FromPtr(public[0].HeroImage), "サイト向けの API にも出る")
+
+		res = do(t, a, http.MethodDelete, heroPath, nil, owner)
+		require.Equal(t, http.StatusOK, res.StatusCode)
+		assert.Nil(t, decode[models.Member](t, res).HeroImage)
+		assert.NoFileExists(t, file(hero))
+
+		hero = *decode[models.Member](t, do(t, a, http.MethodPost, heroPath, imageUpload(t, png), owner)).HeroImage
+		assert.Equal(t, http.StatusBadRequest, do(t, a, http.MethodPost, heroPath, imageUpload(t, []byte("<html>")), owner).StatusCode)
+		assert.Equal(t, http.StatusNotFound, do(t, a, http.MethodPost, "/admin/v1/members/999/hero-image", imageUpload(t, png), owner).StatusCode)
+	})
+
 	t.Run("deleting the member removes its images", func(t *testing.T) {
 		require.Equal(t, http.StatusNoContent, do(t, a, http.MethodDelete, "/admin/v1/members/1", nil, owner).StatusCode)
+		assert.NoFileExists(t, file(hero))
 		assert.NoFileExists(t, file(member.Images[1].Image))
 		assert.NoFileExists(t, file(member.Images[2].Image))
 	})

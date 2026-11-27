@@ -46,6 +46,8 @@ func Register(app *fiber.App, cfg *config.Config) {
 	// /members/:id/images/:image_id より先に登録する
 	admin.Put("/members/:id/images/order", members.ReorderImages)
 	admin.Delete("/members/:id/images/:image_id", members.DeleteImage)
+	admin.Post("/members/:id/hero-image", members.UploadHeroImage)
+	admin.Delete("/members/:id/hero-image", members.DeleteHeroImage)
 
 	admin.Get("/teams", teams.List)
 	admin.Get("/teams/:id", teams.Get)

@@ -2,7 +2,7 @@
 import Layout from '../layouts/Layout.astro';
 import SectionHeading from '../components/SectionHeading.astro';
 import MemberCard from '../components/MemberCard.astro';
-import { accentColor, getMembers, inHeroOrder, mainImage } from '../data/members';
+import { accentColor, getMembers, heroImage, inHeroOrder } from '../data/members';
 import NewsItem from '../components/NewsItem.astro';
 import EventList from '../components/EventList.astro';
 import { getNews } from '../data/news';
@@ -13,8 +13,8 @@ const members = await getMembers();
 // トップには新しいニュースを 3 件と、いちばん近い予定を 1 件
 const news = await getNews(3);
 const events = await getUpcomingEvents();
-// 立ち絵のないメンバーは、トップの整列には並べない
-const heroMembers = inHeroOrder(members).filter(mainImage);
+// 絵のないメンバーは、トップの整列には並べない
+const heroMembers = inHeroOrder(members).filter(heroImage);
 ---
 
 <Layout>
@@ -36,8 +36,9 @@ const heroMembers = inHeroOrder(members).filter(mainImage);
             class="hero-member member-color relative shrink-0 sm:-mx-4"
             style={`--i: ${i}; --member: ${accentColor(member)}`}
           >
-            <div class="hero-art" data-art={member.slug}>
-              <img src={mainImage(member)} alt={member.name} loading="eager" class="h-[44vw] w-auto sm:h-[min(52dvh,26vw)]" />
+            {/* 専用の絵は個別ページの立ち絵とは別の絵なので、拡大しながら移る演出(data-art)は付けない */}
+            <div class="hero-art" data-art={member.hero_image ? undefined : member.slug}>
+              <img src={heroImage(member)} alt={member.name} loading="eager" class="h-[44vw] w-auto sm:h-[min(52dvh,26vw)]" />
             </div>
             <div class="hero-caption pointer-events-none absolute inset-x-0 bottom-[12%] flex justify-center" aria-hidden="true">
               <div class="rounded-sm border border-[var(--member-bright)] bg-ink-deep/85 px-4 py-2 text-center whitespace-nowrap backdrop-blur">

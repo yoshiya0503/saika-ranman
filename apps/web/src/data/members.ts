@@ -39,6 +39,8 @@ export interface Member {
   sort_order: number;
   /** トップの整列での並び順(左から) */
   hero_order: number;
+  /** トップの整列にだけ使う絵の URL。未登録なら null */
+  hero_image: string | null;
 }
 
 /** メンバーを一覧の並び順で返す。 */
@@ -54,6 +56,11 @@ export function inHeroOrder(members: Member[]): Member[] {
 /** 一覧のカードやトップに使う立ち絵(1 枚目)の URL。立ち絵が無ければ undefined。 */
 export function mainImage(member: Member): string | undefined {
   return member.images[0]?.image;
+}
+
+/** トップの整列に使う絵の URL。専用の絵が無ければ立ち絵の 1 枚目。どちらも無ければ undefined。 */
+export function heroImage(member: Member): string | undefined {
+  return member.hero_image ?? mainImage(member);
 }
 
 /** 差し色。メンバーカラーが未入力なら金色にする。 */

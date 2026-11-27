@@ -38,6 +38,8 @@ type Member struct {
 	SortOrder int `gorm:"not null" json:"sort_order"`
 	// トップの整列での並び順 (左から)。小さいほうが左
 	HeroOrder int `gorm:"not null" json:"hero_order"`
+	// トップの整列にだけ使う絵の URL。null なら立ち絵の 1 枚目を使う。画像の API (POST / DELETE /members/:id/hero-image) でだけ変わる
+	HeroImage *string `json:"hero_image"`
 
 	// 立ち絵。並び順どおり。1 枚目を一覧のカードやトップに使う。
 	// 画像の API (/members/:id/images) でだけ変わり、メンバーを消すと一緒に消える

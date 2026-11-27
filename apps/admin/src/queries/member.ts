@@ -38,6 +38,8 @@ export interface Member extends BaseModel {
   links: MemberLink[];
   sort_order: number;
   hero_order: number;
+  // トップの整列にだけ使う絵の URL。未登録 (null) なら立ち絵の 1 枚目を使う。画像の API でだけ変わる
+  hero_image: string | null;
 }
 
 // 取得したデータに付ける名前。["members"] で始まるものをまとめて扱える
@@ -105,14 +107,14 @@ export const useDestroyMember = () => {
 };
 
 // 立ち絵の操作は、どれも操作後のメンバーを返す。
-// フォームの入力途中の内容を消さないよう、取得済みのメンバーは立ち絵だけ差し替える。
+// フォームの入力途中の内容を消さないよう、取得済みのメンバーは絵 (立ち絵とトップの絵) だけ差し替える。
 const useImageMutation = <T,>(id: number, mutationFn: (input: T) => Promise<Member>, done: string, failed: string) => {
   const queryClient = useQueryClient();
   const { createMessage, createFailedMessage } = useMessage();
   return useMutation({
     mutationFn,
     onSuccess: (member) => {
-      queryClient.setQueryData(keys.detail(id), (current: Member | undefined) => current && { ...current, images: member.images });
+      queryClient.setQueryData(keys.detail(id), (current: Member | undefined) => current && { ...current, images: member.images, hero_image: member.hero_image });
       queryClient.invalidateQueries({ queryKey: keys.list() });
       createMessage({ status: "success", title: done });
     },
@@ -148,4 +150,18 @@ export const useReorderMemberImages = (id: number) =>
     (ids: number[]) => axios.put<Member>(`/admin/v1/members/${id}/images/order`, { ids }).then((r) => r.data),
     "立ち絵を並べ替えました",
     "立ち絵の並べ替えに失敗しました",
+  );
+
+// トップの整列に使う絵の差し替え (file あり) と削除 (file なし)
+export const useMemberHeroImage = (id: number) =>
+  useImageMutation(
+    id,
+    (file?: File) => {
+      if (!file) return axios.delete<Member>(`/admin/v1/members/${id}/hero-image`).then((r) => r.data);
+      const data = new FormData();
+      data.append("file", file);
+      return axios.post<Member>(`/admin/v1/members/${id}/hero-image`, data).then((r) => r.data);
+    },
+    "トップの絵を変更しました",
+    "トップの絵の変更に失敗しました",
   );

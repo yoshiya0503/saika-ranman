@@ -60,7 +60,7 @@ server/
 - **一覧**: 素の JSON 配列を返し、総件数は `X-Total-Count` ヘッダに載せる。ページ送りは `limit` / `offset`。
 - **入力**: リクエストはモデルへ直接バインドする (`validate` タグはモデルに書く)。id、時刻、画像の列は `fiberx/binding` が捨てる。
   更新は `models.XWritable` の列だけを、ゼロ値も含めて書く (PUT は全項目を送る)。
-- **画像**: `POST / DELETE /admin/v1/<resource>/:id/image` (multipart の `file`) でだけ変わる。PNG / JPEG / WebP を受け付け、長辺を `image_max_edge` (既定 2000px) に縮め、まわりの透明な余白を落とした WebP にして保存する (透過は残る)。拡張子や Content-Type は信用せず、画像として読めるかで判定する。
+- **画像**: `POST / DELETE /admin/v1/<resource>/:id/image` (multipart の `file`) でだけ変わる。メンバーには立ち絵 (`/members/:id/images`、複数) のほかに、トップの整列にだけ使う絵 (`/members/:id/hero-image`、1 枚。無ければ立ち絵の 1 枚目) がある。PNG / JPEG / WebP を受け付け、長辺を `image_max_edge` (既定 2000px) に縮め、まわりの透明な余白を落とした WebP にして保存する (透過は残る)。拡張子や Content-Type は信用せず、画像として読めるかで判定する。
 - **トランザクション**: `/api/v1` と `/admin/v1` のリクエストは 1 つのトランザクションで包む (エラーか 4xx / 5xx でロールバック)。
   ハンドラは `appctx.From(c).DB()` で取る。外部を呼ぶルートは `app.ExternalRoutes` に列挙して外す。
 - **設定**: `pkg/config.Config` に一元管理する。優先順位は 環境変数 > `config.yaml` > 既定値。
