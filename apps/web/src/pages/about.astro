@@ -2,9 +2,9 @@
 import Layout from '../layouts/Layout.astro';
 import PageHeading from '../components/PageHeading.astro';
 import DocSection from '../components/DocSection.astro';
-import XIcon from '../components/XIcon.astro';
+import OshiKeyword from '../components/OshiKeyword.astro';
 import { getMembers, inHeroOrder } from '../data/members';
-import { LEAGUE_NAME, LEAGUE_URL, OSHI_KEYWORD, SITE_NAME, X_HANDLE, X_URL } from '../consts';
+import { LEAGUE_NAME, LEAGUE_URL, SITE_NAME } from '../consts';
 
 const members = inHeroOrder(await getMembers());
 ---
@@ -48,10 +48,7 @@ const members = inHeroOrder(await getMembers());
       <p>
         {LEAGUE_NAME}には、見ている人がチームを応援できる「推しコメント」という仕組みがあります。リーグの公式配信のチャットに、応援したいチームの合言葉を書くと、そのチームに1票が入ります。
       </p>
-      <p class="border-y border-gold/40 py-6 text-center">
-        <span class="block text-xs tracking-[0.4em] text-gold">{SITE_NAME}の合言葉</span>
-        <span class="mt-2 block font-serif text-3xl font-bold tracking-[0.2em] text-paper">{OSHI_KEYWORD}</span>
-      </p>
+      <OshiKeyword />
       <ul class="list-disc space-y-1 pl-5">
         <li>書く場所は、リーグの公式配信のチャットです(メンバー個人の配信のチャットは数えられません)。</li>
         <li>1回の配信につき、1人1票です。同じ配信で何度書いても1票になります。</li>
@@ -61,25 +58,6 @@ const members = inHeroOrder(await getMembers());
         推しコメをくださった皆さまのお名前は、感謝を込めて「推しコメ Thanks」に載せています。
       </p>
       <p><a href="/oshi-thanks/" class="text-sm text-paper/60 transition-colors hover:text-gold">推しコメ Thanks へ →</a></p>
-    </DocSection>
-
-    <DocSection title="お問い合わせ" id="contact">
-      <p>
-        {SITE_NAME}へのご連絡は、チームの公式Xのダイレクトメッセージで受け付けています。
-      </p>
-      <p>
-        <a
-          href={X_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-          class="inline-flex items-center gap-3 border border-gold px-6 py-3 text-sm tracking-[0.2em] text-gold transition-colors hover:bg-gold hover:text-ink-deep"
-        >
-          <XIcon class="size-4" />@{X_HANDLE}
-        </a>
-      </p>
-      <p class="text-sm text-paper/60">
-        メンバー個人へのご連絡は、それぞれのプロフィールにあるリンクからお願いします。内容によっては、お返事できない場合があります。
-      </p>
     </DocSection>
   </div>
 </Layout>

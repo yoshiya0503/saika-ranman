@@ -19,7 +19,7 @@ export const X_URL = `https://x.com/${X_HANDLE}`;
 export const FOOTER_ITEMS = [
   { href: '/about/', label: 'チーム紹介' },
   { href: '/guidelines/', label: 'ファンアートの決まりごと' },
-  { href: '/about/#contact', label: 'お問い合わせ' },
+  { href: '/contact/', label: 'お問い合わせ' },
   { href: '/privacy/', label: 'プライバシーポリシー' },
 ] as const;
 
