@@ -112,6 +112,18 @@ export const form = {
       helperText: "合言葉そのものは「チーム」の「判定する文言」が出ます",
       size: 12,
     },
+    {
+      key: "oshi_rewards",
+      label: "推しコメの特典",
+      value: [],
+      type: "list",
+      size: 12,
+      items: [
+        { key: "label", label: "回数(例: 3回)", value: "", type: "text", size: 3 },
+        { key: "value", label: "特典(例: オリジナルスマホ壁紙)", value: "", type: "text", size: 9 },
+      ],
+    },
+    { key: "oshi_reward_note", label: "特典に添える文", value: "", type: "multiline", rows: 3, size: 12 },
   ],
   adminUser: (): FormType[] => [
     { key: "id", label: "ID", value: 0, type: "id", disabled: true, size: 2 },

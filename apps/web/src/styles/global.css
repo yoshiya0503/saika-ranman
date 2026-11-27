@@ -149,7 +149,7 @@
 }
 
 /* 終わった予定を隠した結果、出すものが無くなったら、線も出さない */
-.bill:not(:has(> li:not([hidden]))) {
+ul.bill:not(:has(> li:not([hidden]))) {
   display: none;
 }
 

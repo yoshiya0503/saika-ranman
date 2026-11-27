@@ -3,6 +3,7 @@ import Layout from '../layouts/Layout.astro';
 import PageHeading from '../components/PageHeading.astro';
 import DocSection from '../components/DocSection.astro';
 import OshiKeyword from '../components/OshiKeyword.astro';
+import OshiRewards from '../components/OshiRewards.astro';
 import Paragraphs from '../components/Paragraphs.astro';
 import { getAbout } from '../data/about';
 import { getMembers, inHeroOrder } from '../data/members';
@@ -51,6 +52,18 @@ const league = about.league_name || 'リーグ';
     <DocSection title="推しコメとは" id="oshi">
       {about.oshi_phrase && <OshiKeyword phrase={about.oshi_phrase} />}
       <Paragraphs text={about.oshi_description} />
+    </DocSection>
+
+    {
+      about.oshi_rewards.length > 0 && (
+        <DocSection title="推しコメの特典" id="rewards">
+          <p>推しコメをしてくださった節の数に応じて、お礼の特典をご用意しています。</p>
+          <OshiRewards about={about} />
+        </DocSection>
+      )
+    }
+
+    <DocSection title="推しコメ Thanks">
       <p>
         推しコメをくださった皆さまのお名前は、感謝を込めて「推しコメ Thanks」に載せています。
       </p>

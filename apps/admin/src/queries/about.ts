@@ -14,6 +14,10 @@ export interface About extends BaseModel {
   league_description: string;
   // 「推しコメとは」。合言葉そのものは、チームの「判定する文言」を出す
   oshi_description: string;
+  // 推しコメの特典。「3回 / オリジナルスマホ壁紙」のような、回数と内容
+  oshi_rewards: { label: string; value: string }[];
+  // 特典の下に添える文
+  oshi_reward_note: string;
 }
 
 const key = ["about"] as const;

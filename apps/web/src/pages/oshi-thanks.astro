@@ -29,6 +29,13 @@ const about = await getAbout();
         </a>
       )
     }
+    {
+      about.oshi_rewards.length > 0 && (
+        <p class="mt-6 text-sm">
+          <a href="/about/#rewards" class="text-paper/60 transition-colors hover:text-gold">推しコメの特典を見る →</a>
+        </p>
+      )
+    }
 
     <p class="mt-24 text-paper/70" data-slot="empty" hidden>集計が始まったら、ここにお名前が流れます。</p>
 

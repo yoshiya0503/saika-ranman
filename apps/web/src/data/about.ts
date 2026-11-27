@@ -11,6 +11,10 @@ export interface About {
   league_description: string;
   /** 「推しコメとは」 */
   oshi_description: string;
+  /** 推しコメの特典。回数(label)と内容(value) */
+  oshi_rewards: { label: string; value: string }[];
+  /** 特典の下に添える文 */
+  oshi_reward_note: string;
   /** 応援の合言葉(リーグの公式配信のチャットに書くと 1 票になる言葉)。チームが未登録なら空 */
   oshi_phrase: string;
 }
