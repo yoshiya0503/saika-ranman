@@ -10,6 +10,11 @@ primary_region = 'nrt'
 [env]
   CANONICAL_HOST = 'saika-ranman.com'
 
+# 管理画面から入れた画像の置き場所。ボリュームは 1 台にしか付かないので、マシンは 1 台で動かす
+[mounts]
+  source = 'uploads'
+  destination = '/app/uploads'
+
 [http_service]
   internal_port = 8080
   force_https = true

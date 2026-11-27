@@ -15,6 +15,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"saika-ranman/server/pkg/app"
+	"saika-ranman/server/pkg/config"
 	"saika-ranman/server/testutil"
 )
 
@@ -54,7 +55,7 @@ func newFakeSite(t *testing.T) *fakeSite {
 	return site
 }
 
-func newTestApp(t *testing.T) (*fiber.App, *fakeSite) {
+func newTestApp(t *testing.T, configure ...func(*config.Config)) (*fiber.App, *fakeSite) {
 	t.Helper()
 	site := newFakeSite(t)
 	cfg := testutil.Config(t)
@@ -63,6 +64,9 @@ func newTestApp(t *testing.T) (*fiber.App, *fakeSite) {
 	cfg.AdminDevLogin = true
 	write(t, cfg.StaticDir, map[string]string{"_astro/style.css": "body{}", "favicon.png": "icon"})
 	write(t, cfg.AdminDir, map[string]string{"index.html": "<h1>admin app</h1>", "assets/app.js": "console.log(1)"})
+	for _, fn := range configure {
+		fn(cfg)
+	}
 	return app.New(cfg, testutil.SetupDB(t)), site
 }
 
@@ -193,4 +197,31 @@ func TestHealthz(t *testing.T) {
 	assert.JSONEq(t, `{"status":"ok"}`, body)
 	res, _ = get(t, a, "www.example.com", "/healthz")
 	assert.Equal(t, http.StatusOK, res.StatusCode, "死活監視は転送しない")
+}
+
+func TestBasicAuthLocksEverythingButTheHealthCheck(t *testing.T) {
+	a, _ := newTestApp(t, func(cfg *config.Config) {
+		cfg.BasicAuthUser, cfg.BasicAuthPassword = "saika", "secret"
+		write(t, cfg.UploadDir, map[string]string{"art.webp": "art"})
+	})
+	request := func(path string, auth func(*http.Request)) int {
+		req := httptest.NewRequest(http.MethodGet, path, nil)
+		req.Host = "example.com"
+		if auth != nil {
+			auth(req)
+		}
+		res, err := a.Test(req)
+		require.NoError(t, err)
+		return res.StatusCode
+	}
+
+	// ページ、画像、サイトのファイル、API、管理画面とその API
+	locked := []string{"/", "/news/", "/uploads/art.webp", "/favicon.png", "/_astro/style.css", "/api/v1/members", "/admin/", "/admin/v1/auth/config"}
+	for _, path := range locked {
+		assert.Equal(t, http.StatusUnauthorized, request(path, nil), path)
+		assert.Equal(t, http.StatusUnauthorized, request(path, func(r *http.Request) { r.SetBasicAuth("saika", "wrong") }), path)
+		assert.Equal(t, http.StatusUnauthorized, request(path, func(r *http.Request) { r.SetBasicAuth("someone", "secret") }), path)
+		assert.Equal(t, http.StatusOK, request(path, func(r *http.Request) { r.SetBasicAuth("saika", "secret") }), path)
+	}
+	assert.Equal(t, http.StatusOK, request("/healthz", nil), "死活監視は鍵なしで通る")
 }

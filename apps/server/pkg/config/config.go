@@ -30,6 +30,13 @@ type Config struct {
 	// 指定すると www. 付きのアクセスをこのホストへ転送する
 	CanonicalHost string `mapstructure:"canonical_host"`
 
+	// 公開前の確認用の鍵 (Basic 認証)。入れると、サイトも管理画面も画像も API も、この名前と合言葉が無いと開けない。
+	// 開発環境の外では、site_public を true にするまで必須 (鍵を掛け忘れたまま公開されないようにする)
+	BasicAuthUser     string `mapstructure:"basic_auth_user"`
+	BasicAuthPassword string `mapstructure:"basic_auth_password"`
+	// サイトを誰でも見られるようにしてよいか。true にして初めて、鍵なしで動かせる
+	SitePublic bool `mapstructure:"site_public"`
+
 	PageSizeDefault int `mapstructure:"page_size_default"`
 	PageSizeMax     int `mapstructure:"page_size_max"`
 
@@ -81,6 +88,10 @@ func setDefaults(v *viper.Viper) {
 	v.SetDefault("site_command", "")
 	v.SetDefault("admin_dir", "../admin/dist")
 	v.SetDefault("canonical_host", "")
+
+	v.SetDefault("basic_auth_user", "")
+	v.SetDefault("basic_auth_password", "")
+	v.SetDefault("site_public", false)
 
 	v.SetDefault("page_size_default", 100)
 	v.SetDefault("page_size_max", 500)
@@ -165,8 +176,14 @@ func (c *Config) validate() error {
 	if c.StreamsSyncInterval < 0 || c.StreamsPerMember <= 0 || c.StreamsPerMember > 50 {
 		return errors.New("config: streams_sync_interval must not be negative and streams_per_member must be 1-50")
 	}
+	if (c.BasicAuthUser == "") != (c.BasicAuthPassword == "") {
+		return errors.New("config: basic_auth_user and basic_auth_password must be set together")
+	}
 	if c.AdminDevLogin && !c.IsDevelopment() {
 		return errors.New("config: admin_dev_login is only for env=development")
+	}
+	if !c.IsDevelopment() && !c.SitePublic && !c.BasicAuthEnabled() {
+		return errors.New("config: basic_auth_user and basic_auth_password are required outside development until site_public is true")
 	}
 	if c.DiscordEnabled() && c.DiscordRedirectURL == "" {
 		return errors.New("config: discord_redirect_url is required when discord_client_id and discord_client_secret are set")
@@ -176,6 +193,10 @@ func (c *Config) validate() error {
 
 func (c *Config) IsDevelopment() bool {
 	return c.Env == "development"
+}
+
+func (c *Config) BasicAuthEnabled() bool {
+	return c.BasicAuthUser != "" && c.BasicAuthPassword != ""
 }
 
 func (c *Config) DiscordEnabled() bool {

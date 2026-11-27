@@ -4,11 +4,10 @@
 .git
 .github
 
-# チームの絵素材には、まだ公開してはいけないものが含まれる。
-# イメージに入れるとサイトから配信されてしまうので、ビルドに渡さない(.gitignore と同じ一覧)。
-# 手元から誤って fly deploy しても、絵が見つからずビルドが失敗して止まる。
+# メンバーの絵は、イメージには入れない (管理画面から入れた画像は、サーバーのボリュームに置く)。
 apps/web/src/assets/members
-apps/web/src/assets/logo.webp
-apps/web/public/favicon.png
-apps/web/public/cursors
 apps/server/uploads
+
+# ロゴ、ファビコン、カーソルは、サイトのビルドに要るのでイメージに入る (リポジトリには入っていないので、手元からデプロイする)。
+# 公開前の絵が外から見えないようにしているのは、サーバーの鍵 (Basic 認証) のほう。
+# サーバーは、basic_auth_user / basic_auth_password が無いと本番では起動しない (site_public=true にするまで)。

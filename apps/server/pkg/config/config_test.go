@@ -47,3 +47,25 @@ func TestDiscordNeedsARedirectURL(t *testing.T) {
 	require.NoError(t, err)
 	assert.True(t, cfg.DiscordEnabled())
 }
+
+func TestOutsideDevelopmentTheSiteIsLockedUntilItIsMadePublic(t *testing.T) {
+	t.Setenv("APP_ENV", "production")
+	_, err := config.Load()
+	assert.ErrorContains(t, err, "basic_auth", "鍵を掛け忘れたまま、本番で起動させない")
+
+	t.Setenv("BASIC_AUTH_USER", "saika")
+	_, err = config.Load()
+	assert.ErrorContains(t, err, "set together", "名前だけでは鍵にならない")
+
+	t.Setenv("BASIC_AUTH_PASSWORD", "secret")
+	cfg, err := config.Load()
+	require.NoError(t, err)
+	assert.True(t, cfg.BasicAuthEnabled())
+
+	t.Setenv("BASIC_AUTH_USER", "")
+	t.Setenv("BASIC_AUTH_PASSWORD", "")
+	t.Setenv("SITE_PUBLIC", "true")
+	cfg, err = config.Load()
+	require.NoError(t, err, "公開すると決めたら、鍵なしで動かせる")
+	assert.False(t, cfg.BasicAuthEnabled())
+}

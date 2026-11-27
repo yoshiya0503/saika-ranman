@@ -42,6 +42,10 @@ func New(cfg *config.Config, db *gorm.DB) *fiber.App {
 	if cfg.CanonicalHost != "" {
 		app.Use(middleware.CanonicalHost(cfg.CanonicalHost))
 	}
+	// 死活監視より後、ほかの全部より前に置く (画像もページも API も管理画面も、鍵が無いと開けない)
+	if cfg.BasicAuthEnabled() {
+		app.Use(middleware.BasicAuth(cfg.BasicAuthUser, cfg.BasicAuthPassword))
+	}
 	app.Use(compress.New())
 
 	// トランザクションで包むのは API だけ (サイトと管理画面のファイルの配信は DB を使わない)
