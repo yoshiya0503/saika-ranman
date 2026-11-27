@@ -15,12 +15,14 @@ import Rounds from "@/pages/Rounds";
 import RoundDetail from "@/pages/RoundDetail";
 import OshiComments from "@/pages/OshiComments";
 import Streams from "@/pages/Streams";
+import About from "@/pages/About";
 
 // ログインの確認は Layout がする(未ログインなら /authentication へ送る)
 const Component = () => (
   <Routes>
     <Route path="/authentication" element={<Login />} />
     <Route path="/" element={<Navigate to="/members" replace />} />
+    <Route path="/about" element={<About />} />
     <Route path="/members" element={<Members />} />
     <Route path="/members/:id" element={<MemberDetail />} />
     <Route path="/news" element={<News />} />

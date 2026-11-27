@@ -22,9 +22,3 @@ export const FOOTER_ITEMS = [
   { href: '/contact/', label: 'お問い合わせ' },
   { href: '/privacy/', label: 'プライバシーポリシー' },
 ] as const;
-
-/** 参加しているリーグ */
-export const LEAGUE_NAME = 'わいたまりーぐ';
-export const LEAGUE_URL = 'https://ytama-league.com/';
-/** リーグの公式配信のチャットに書くと、チームへの 1 票になる言葉 */
-export const OSHI_KEYWORD = '彩華推し';

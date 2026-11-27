@@ -19,6 +19,7 @@ func Register(app *fiber.App, cfg *config.Config) {
 	news := handlers.NewNewsHandler()
 	events := handlers.NewEventHandler()
 	streams := handlers.NewStreamHandler()
+	about := handlers.NewAboutHandler()
 
 	public := app.Group("/admin/v1")
 	public.Get("/auth/config", auth.Config)
@@ -48,6 +49,9 @@ func Register(app *fiber.App, cfg *config.Config) {
 	admin.Delete("/members/:id/images/:image_id", members.DeleteImage)
 	admin.Post("/members/:id/hero-image", members.UploadHeroImage)
 	admin.Delete("/members/:id/hero-image", members.DeleteHeroImage)
+
+	admin.Get("/about", about.Get)
+	admin.Put("/about", about.Update)
 
 	admin.Get("/teams", teams.List)
 	admin.Get("/teams/:id", teams.Get)

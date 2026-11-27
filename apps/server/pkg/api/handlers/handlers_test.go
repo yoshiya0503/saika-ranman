@@ -93,6 +93,24 @@ func TestOshiThanks(t *testing.T) {
 	})
 }
 
+func TestGetAbout(t *testing.T) {
+	a, db := newTestApp(t)
+
+	res, body := get(t, a, "/api/v1/about")
+	require.Equal(t, http.StatusOK, res.StatusCode)
+	var about struct {
+		models.About
+		OshiPhrase string `json:"oshi_phrase"`
+	}
+	require.NoError(t, json.Unmarshal([]byte(body), &about))
+	assert.Empty(t, about.OshiPhrase, "チームがまだ無い間は、合言葉は空")
+
+	require.NoError(t, db.Create(&models.Team{Slug: "rival", Name: "ほかのチーム", Phrase: "ほか推し"}).Error)
+	require.NoError(t, db.Create(&models.Team{Slug: "saika-ranman", Name: "彩華爛漫", Phrase: "彩華推し", IsOwn: true}).Error)
+	_, body = get(t, a, "/api/v1/about")
+	assert.Contains(t, body, `"oshi_phrase":"彩華推し"`, "合言葉はサイトのチームのもの")
+}
+
 func TestUnknownAPIPathIsJSONNotTheSitePage(t *testing.T) {
 	a, _ := newTestApp(t)
 	for _, path := range []string{"/api/v1/nope", "/api/nope"} {

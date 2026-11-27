@@ -10,6 +10,7 @@ import (
 func Register(app *fiber.App) {
 	api := app.Group("/api/v1")
 
+	api.Get("/about", handlers.GetAbout)
 	api.Get("/members", handlers.ListMembers)
 	api.Get("/oshi/thanks", handlers.OshiThanks)
 	api.Get("/news", handlers.ListNews)

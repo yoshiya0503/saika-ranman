@@ -1,3 +1,4 @@
+import InfoIcon from "@mui/icons-material/InfoRounded";
 import ArticleIcon from "@mui/icons-material/ArticleRounded";
 import EventIcon from "@mui/icons-material/EventRounded";
 import FavoriteIcon from "@mui/icons-material/FavoriteRounded";
@@ -19,6 +20,7 @@ export type MenuItem = {
 export const menu = {
   // サイトに出す内容
   siteMenus: [
+    { title: "チーム紹介", href: "/about", icon: InfoIcon },
     { title: "メンバー", href: "/members", icon: PersonIcon },
     { title: "ニュース", href: "/news", icon: ArticleIcon },
     { title: "予定", href: "/events", icon: EventIcon },

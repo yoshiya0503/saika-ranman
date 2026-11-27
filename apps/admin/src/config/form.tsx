@@ -96,6 +96,23 @@ export const form = {
       ],
     },
   ],
+  // チーム紹介の文章 (行は 1 つだけ)。文章は、空行が段落の区切りになる
+  about: (): FormType[] => [
+    { key: "summary", label: "トップに出す短い紹介", value: "", type: "multiline", rows: 3, size: 12 },
+    { key: "description", label: "チームの紹介(チーム紹介のページ)", value: "", type: "multiline", rows: 6, helperText: "空行で段落が分かれます", size: 12 },
+    { key: "league_name", label: "リーグの名前", value: "", type: "text", size: 4 },
+    { key: "league_url", label: "リーグの公式サイト", value: "", type: "text", size: 8 },
+    { key: "league_description", label: "リーグの説明", value: "", type: "multiline", rows: 6, size: 12 },
+    {
+      key: "oshi_description",
+      label: "推しコメの説明",
+      value: "",
+      type: "multiline",
+      rows: 8,
+      helperText: "合言葉そのものは「チーム」の「判定する文言」が出ます",
+      size: 12,
+    },
+  ],
   adminUser: (): FormType[] => [
     { key: "id", label: "ID", value: 0, type: "id", disabled: true, size: 2 },
     { key: "name", label: "名前(Discord)", value: "", type: "text", disabled: true, size: 5 },

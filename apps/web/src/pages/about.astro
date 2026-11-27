@@ -3,19 +3,22 @@ import Layout from '../layouts/Layout.astro';
 import PageHeading from '../components/PageHeading.astro';
 import DocSection from '../components/DocSection.astro';
 import OshiKeyword from '../components/OshiKeyword.astro';
+import Paragraphs from '../components/Paragraphs.astro';
+import { getAbout } from '../data/about';
 import { getMembers, inHeroOrder } from '../data/members';
-import { LEAGUE_NAME, LEAGUE_URL, SITE_NAME } from '../consts';
+import { SITE_NAME } from '../consts';
 
-const members = inHeroOrder(await getMembers());
+// 文章は管理画面の「チーム紹介」で書き換える
+const [about, allMembers] = await Promise.all([getAbout(), getMembers()]);
+const members = inHeroOrder(allMembers);
+const league = about.league_name || 'リーグ';
 ---
 
-<Layout title="チーム紹介" description={`${SITE_NAME}は、麻雀リーグ「${LEAGUE_NAME}」に参加しているチームです。`}>
+<Layout title="チーム紹介" description={about.summary || undefined}>
   <PageHeading en="ABOUT" title="チーム紹介" />
   <div class="mx-auto max-w-3xl space-y-16 px-4 pb-24">
     <DocSection title={`${SITE_NAME}とは`}>
-      <p>
-        {SITE_NAME}(さいからんまん)は、配信者の麻雀リーグ「{LEAGUE_NAME}」に、第7シーズンから参加しているチームです。歌劇団をイメージした5人で、卓の上の一局一局を舞台に、毎週の対局に臨みます。
-      </p>
+      <Paragraphs text={about.description} />
       <ul class="grid gap-x-8 gap-y-2 sm:grid-cols-2">
         {
           members.map((member) => (
@@ -31,29 +34,23 @@ const members = inHeroOrder(await getMembers());
       <p><a href="/members/" class="text-sm text-paper/60 transition-colors hover:text-gold">メンバーのプロフィールへ →</a></p>
     </DocSection>
 
-    <DocSection title={`${LEAGUE_NAME}とは`}>
-      <p>
-        配信者どうしがチームを組んで戦う、麻雀のリーグ戦です。第7シーズンは12チームが参加し、2026年11月29日から2027年4月11日まで、全18節を戦います。
-      </p>
-      <p>
-        対局は毎週日曜の21時から。リーグの公式配信のほか、メンバーそれぞれの視点の配信でも応援できます。
-      </p>
+    <DocSection title={`${league}とは`}>
+      <Paragraphs text={about.league_description} />
       <p class="flex flex-wrap gap-x-8 gap-y-2 text-sm">
         <a href="/schedule/" class="text-paper/60 transition-colors hover:text-gold">対局のスケジュールへ →</a>
-        <a href={LEAGUE_URL} target="_blank" rel="noopener noreferrer" class="text-paper/60 transition-colors hover:text-gold">{LEAGUE_NAME}の公式サイトへ →</a>
+        {
+          about.league_url && (
+            <a href={about.league_url} target="_blank" rel="noopener noreferrer" class="text-paper/60 transition-colors hover:text-gold">
+              {league}の公式サイトへ →
+            </a>
+          )
+        }
       </p>
     </DocSection>
 
     <DocSection title="推しコメとは" id="oshi">
-      <p>
-        {LEAGUE_NAME}には、見ている人がチームを応援できる「推しコメント」という仕組みがあります。リーグの公式配信のチャットに、応援したいチームの合言葉を書くと、そのチームに1票が入ります。
-      </p>
-      <OshiKeyword />
-      <ul class="list-disc space-y-1 pl-5">
-        <li>書く場所は、リーグの公式配信のチャットです(メンバー個人の配信のチャットは数えられません)。</li>
-        <li>1回の配信につき、1人1票です。同じ配信で何度書いても1票になります。</li>
-        <li>シーズンを通した票の平均が多かった上位3チームが、「最推しチーム賞」として表彰されます。</li>
-      </ul>
+      {about.oshi_phrase && <OshiKeyword phrase={about.oshi_phrase} />}
+      <Paragraphs text={about.oshi_description} />
       <p>
         推しコメをくださった皆さまのお名前は、感謝を込めて「推しコメ Thanks」に載せています。
       </p>

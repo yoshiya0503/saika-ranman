@@ -8,9 +8,13 @@ import EventList from '../components/EventList.astro';
 import { getNews } from '../data/news';
 import { getUpcomingEvents } from '../data/events';
 import OshiKeyword from '../components/OshiKeyword.astro';
-import { LEAGUE_NAME, SITE_NAME } from '../consts';
+import Paragraphs from '../components/Paragraphs.astro';
+import { getAbout } from '../data/about';
+import { SITE_NAME } from '../consts';
 
 const members = await getMembers();
+// チーム紹介の文章と合言葉は、管理画面の「チーム紹介」と「チーム」で書き換える
+const about = await getAbout();
 // トップには新しいニュースを 3 件と、いちばん近い予定を 1 件
 const news = await getNews(3);
 const events = await getUpcomingEvents();
@@ -75,14 +79,16 @@ const heroMembers = inHeroOrder(members).filter(heroImage);
     <SectionHeading en="ABOUT" title="チーム紹介" />
     <div class="mt-8 grid items-center gap-10 lg:grid-cols-[3fr_2fr]">
       <div class="reveal space-y-4 leading-loose text-paper/85">
-        <p>
-          {SITE_NAME}(さいからんまん)は、配信者の麻雀リーグ「{LEAGUE_NAME}」に参加しているチームです。歌劇団をイメージした5人で、毎週日曜21時の対局に臨みます。
-        </p>
+        <Paragraphs text={about.summary} />
         <a href="/about/" class="inline-block text-sm text-paper/60 hover:text-gold">チーム紹介へ →</a>
       </div>
-      <a href="/about/#oshi" aria-label="推しコメとは" class="reveal block transition-transform hover:-translate-y-1">
-        <OshiKeyword />
-      </a>
+      {
+        about.oshi_phrase && (
+          <a href="/about/#oshi" aria-label="推しコメとは" class="reveal block transition-transform hover:-translate-y-1">
+            <OshiKeyword phrase={about.oshi_phrase} />
+          </a>
+        )
+      }
     </div>
   </section>
 
