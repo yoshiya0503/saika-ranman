@@ -1,5 +1,6 @@
 ---
 // 予定 1 件。スケジュール、イベント、トップの「次の配信」で使う。
+import Linked from './Linked.astro';
 import { formatDay, formatTime } from '../data/api';
 import { KIND_LABELS, until, type Event } from '../data/events';
 
@@ -22,7 +23,7 @@ const { event, hidden } = Astro.props;
   <div class="min-w-0 flex-1">
     <p class="text-[11px] tracking-[0.5em] text-gold-soft">{KIND_LABELS[event.kind]}</p>
     <h3 class="mt-1 font-serif text-2xl font-bold">{event.title}</h3>
-    {event.description && <p class="mt-3 leading-loose whitespace-pre-line text-paper/75">{event.description}</p>}
+    {event.description && <p class="mt-3 leading-loose whitespace-pre-line text-paper/75"><Linked text={event.description} /></p>}
     {
       event.url && (
         <a

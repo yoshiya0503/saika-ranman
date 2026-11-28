@@ -1,5 +1,6 @@
 ---
 import Layout from '../../layouts/Layout.astro';
+import Linked from '../../components/Linked.astro';
 import LiveLink from '../../components/LiveLink.astro';
 import MemberLinks from '../../components/MemberLinks.astro';
 import MemberSlider from '../../components/MemberSlider.astro';
@@ -40,9 +41,7 @@ if (!member) return Astro.rewrite('/404');
       <h1 class="mt-3 font-serif text-5xl font-bold">{member.name}</h1>
       <div class="mt-4 h-0.5 w-24 bg-[var(--member-bright)]"></div>
       <LiveLink slug={member.slug} label="配信中 ・ 見に行く" class="mt-6 px-4 py-2 text-sm" />
-      <p class="mt-6 leading-loose whitespace-pre-line text-paper/80">
-        {member.profile || 'プロフィール準備中です。'}
-      </p>
+      <p class="mt-6 leading-loose whitespace-pre-line text-paper/80"><Linked text={member.profile || 'プロフィール準備中です。'} /></p>
       {
         member.details.length > 0 && (
           <dl class="mt-8 grid grid-cols-[auto_1fr] gap-x-6 gap-y-3 border-t border-gold/20 pt-6 text-sm">
