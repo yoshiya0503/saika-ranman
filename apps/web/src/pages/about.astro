@@ -6,12 +6,12 @@ import OshiKeyword from '../components/OshiKeyword.astro';
 import OshiRewards from '../components/OshiRewards.astro';
 import Paragraphs from '../components/Paragraphs.astro';
 import { getAbout, hasRewards } from '../data/about';
-import { getMembers, inHeroOrder } from '../data/members';
+import { getMembers } from '../data/members';
 import { MEMBERS_URL, SITE_NAME } from '../consts';
 
 // 文章は管理画面の「チーム紹介」で書き換える
-const [about, allMembers] = await Promise.all([getAbout(), getMembers()]);
-const members = inHeroOrder(allMembers);
+// メンバーは、メンバー一覧と同じ並び(管理画面の「並び順」)
+const [about, members] = await Promise.all([getAbout(), getMembers()]);
 const league = about.league_name || 'リーグ';
 ---
 

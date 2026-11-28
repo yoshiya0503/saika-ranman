@@ -1,6 +1,7 @@
 ---
 // 推しコメの特典。いちばんの特典を大きく、その横(スマホでは下)に回数ごとの特典を並べる。
 // 中身は管理画面の「チーム紹介」で書き換える。
+import Linked from './Linked.astro';
 import Paragraphs from './Paragraphs.astro';
 import type { About } from '../data/about';
 
@@ -20,7 +21,7 @@ const { about, wide } = Astro.props;
         <p class="bg-gold px-4 py-1 text-xs font-bold tracking-[0.4em] text-ink-deep">いちばんの特典</p>
         <p class="mt-6 font-serif text-3xl leading-snug font-bold text-balance [word-break:auto-phrase] text-paper sm:text-4xl">{about.oshi_special_title}</p>
         <div class="mx-auto mt-5 h-px w-16 bg-gold"></div>
-        <p class="mt-5 max-w-md leading-loose whitespace-pre-line text-paper/85">{about.oshi_special_description}</p>
+        <p class="mt-5 max-w-md leading-loose whitespace-pre-line text-paper/85"><Linked text={about.oshi_special_description} /></p>
       </div>
     )
   }

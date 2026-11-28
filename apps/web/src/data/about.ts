@@ -31,6 +31,22 @@ export function paragraphs(text: string): string[] {
   return text.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
 }
 
+/**
+ * 文章を、ふつうの文と URL に分ける。URL のうしろに続けて書いた句読点やかっこは、URL に含めない。
+ */
+export function linkParts(text: string): { text: string; url?: string }[] {
+  const parts: { text: string; url?: string }[] = [];
+  let last = 0;
+  for (const match of text.matchAll(/https?:\/\/[\w\-.~:/?#[\]@!$&'()*+,;=%]+/g)) {
+    const url = match[0].replace(/[.,;:!?)\]']+$/, '');
+    if (match.index > last) parts.push({ text: text.slice(last, match.index) });
+    parts.push({ text: url, url });
+    last = match.index + url.length;
+  }
+  if (last < text.length) parts.push({ text: text.slice(last) });
+  return parts;
+}
+
 /** 特典が 1 つでもあるか(無ければ、特典の段ごと出さない)。 */
 export function hasRewards(about: About): boolean {
   return about.oshi_rewards.length > 0 || about.oshi_special_title !== '';

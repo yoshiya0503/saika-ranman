@@ -1,5 +1,6 @@
 ---
-// 管理画面で入れた文章を、空行で段落に分けて出す。段落の中の改行はそのまま出す。
+// 管理画面で入れた文章を、空行で段落に分けて出す。段落の中の改行はそのまま出し、URL はリンクにする。
+import Linked from './Linked.astro';
 import { paragraphs } from '../data/about';
 
 interface Props {
@@ -7,4 +8,4 @@ interface Props {
 }
 ---
 
-{paragraphs(Astro.props.text).map((p) => <p class="whitespace-pre-line">{p}</p>)}
+{paragraphs(Astro.props.text).map((p) => <p class="whitespace-pre-line"><Linked text={p} /></p>)}

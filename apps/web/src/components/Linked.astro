@@ -1,0 +1,18 @@
+---
+// 文章の中の URL を、押せるリンクにして出す。
+import { linkParts } from '../data/about';
+
+interface Props {
+  text: string;
+}
+---
+
+{
+  linkParts(Astro.props.text).map((part) =>
+    part.url ? (
+      <a href={part.url} target="_blank" rel="noopener noreferrer" class="break-all text-gold underline underline-offset-4 transition-colors hover:text-gold-soft">{part.text}</a>
+    ) : (
+      part.text
+    ),
+  )
+}
