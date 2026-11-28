@@ -5,7 +5,7 @@ import logo from '../assets/logo.webp';
 import { NAV_ITEMS, SITE_NAME, X_URL } from '../consts';
 
 const path = Astro.url.pathname;
-const isCurrent = (item: (typeof NAV_ITEMS)[number]) => (item.href === '/' ? path === '/' : path.startsWith(item.match ?? item.href));
+const isCurrent = (item: (typeof NAV_ITEMS)[number]) => (item.href === '/' ? path === '/' : path.startsWith(item.href));
 ---
 
 <header class="sticky top-0 z-50 border-b border-gold/30 bg-ink-deep/90 backdrop-blur">

@@ -1,7 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import SectionHeading from '../components/SectionHeading.astro';
-import MemberCard from '../components/MemberCard.astro';
 import { accentColor, getMembers, heroImage, inHeroOrder } from '../data/members';
 import NewsItem from '../components/NewsItem.astro';
 import EventList from '../components/EventList.astro';
@@ -120,14 +119,6 @@ const heroMembers = inHeroOrder(members).filter(heroImage);
         <EventList events={events} limit={1} empty="次の予定は、決まり次第お知らせします。" />
       </div>
       <a href="/schedule/" class="reveal mt-6 inline-block text-sm text-paper/60 hover:text-gold">スケジュールへ →</a>
-    </div>
-  </section>
-
-  {/* メニューの「メンバー」と、個別ページの「メンバー一覧へ」の行き先 */}
-  <section id="members" class="mx-auto max-w-6xl scroll-mt-28 px-4 py-20 sm:scroll-mt-16">
-    <SectionHeading en="MEMBER" title="メンバー" />
-    <div class="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
-      {members.map((member) => <MemberCard member={member} />)}
     </div>
   </section>
 </Layout>
