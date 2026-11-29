@@ -46,12 +46,12 @@ func registerSite(app *fiber.App, cfg *config.Config, site *services.Site) {
 			}
 			return nil
 		},
-		NotFoundHandler: sitePage(site),
+		NotFoundHandler: sitePage(site, cfg.SiteStartTimeout),
 	}))
 }
 
 // sitePage は、ページの URL をサイトのプロセスへそのまま渡す。
-func sitePage(site *services.Site) fiber.Handler {
+func sitePage(site *services.Site, startTimeout time.Duration) fiber.Handler {
 	if !site.Enabled() {
 		return notFound
 	}
@@ -66,7 +66,12 @@ func sitePage(site *services.Site) fiber.Handler {
 		if strings.HasPrefix(c.Path(), "/internal/") {
 			return fiber.ErrNotFound
 		}
-		if err := forward(c); err != nil {
+		err := forward(c)
+		// マシンが起きた直後は、サイトのプロセスがまだ立ち上がっていない。立ち上がるのを待って、もう一度渡す
+		if err != nil && site.WaitUntilUp(c.Context(), startTimeout) {
+			err = forward(c)
+		}
+		if err != nil {
 			return fiber.NewError(fiber.StatusBadGateway, "site is not responding")
 		}
 		return nil

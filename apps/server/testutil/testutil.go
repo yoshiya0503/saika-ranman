@@ -65,6 +65,7 @@ func Config(t *testing.T) *config.Config {
 	cfg.StaticDir = t.TempDir()
 	cfg.AdminDir = t.TempDir()
 	cfg.UploadDir = t.TempDir()
+	cfg.SiteStartTimeout = 0 // サイトが落ちている場合のテストを待たせない
 	return cfg
 }
 

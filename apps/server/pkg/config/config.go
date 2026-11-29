@@ -24,6 +24,8 @@ type Config struct {
 	// サイトのページを作るプロセス (apps/web の Astro) の場所。入れると、ページの URL をそこへ渡す。
 	// 手元で Astro の開発サーバーを直接開くなら、入れなくてよい
 	SiteURL string `mapstructure:"site_url"`
+	// サイトのプロセスが応えないとき、立ち上がるのを待つ長さ (マシンが起きた直後は、サイトのほうが数秒遅れて立ち上がる)
+	SiteStartTimeout time.Duration `mapstructure:"site_start_timeout"`
 	// 入れると、このサーバーがサイトのプロセスを起動して見張る (止まったら、このサーバーも止まる)
 	SiteCommand string `mapstructure:"site_command"`
 	AdminDir    string `mapstructure:"admin_dir"`
@@ -85,6 +87,7 @@ func setDefaults(v *viper.Viper) {
 
 	v.SetDefault("static_dir", "../web/dist/client")
 	v.SetDefault("site_url", "")
+	v.SetDefault("site_start_timeout", 15*time.Second)
 	v.SetDefault("site_command", "")
 	v.SetDefault("admin_dir", "../admin/dist")
 	v.SetDefault("canonical_host", "")

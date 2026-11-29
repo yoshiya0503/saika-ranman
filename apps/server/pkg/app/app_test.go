@@ -2,6 +2,7 @@ package app_test
 
 import (
 	"io"
+	"net"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -9,6 +10,7 @@ import (
 	"strings"
 	"sync/atomic"
 	"testing"
+	"time"
 
 	"github.com/gofiber/fiber/v3"
 	"github.com/stretchr/testify/assert"
@@ -123,6 +125,35 @@ func TestSiteProcessDownIsABadGateway(t *testing.T) {
 	site.Close()
 	res, _ := get(t, a, "example.com", "/")
 	assert.Equal(t, http.StatusBadGateway, res.StatusCode)
+}
+
+func TestPagesWaitForTheSiteProcessToComeUp(t *testing.T) {
+	// サイトの場所だけ決めておき、まだ立ち上げない
+	listener, err := net.Listen("tcp", "127.0.0.1:0")
+	require.NoError(t, err)
+	addr := listener.Addr().String()
+	require.NoError(t, listener.Close())
+
+	a, _ := newTestApp(t, func(cfg *config.Config) {
+		cfg.SiteURL = "http://" + addr
+		cfg.SiteStartTimeout = 5 * time.Second
+	})
+	go func() {
+		time.Sleep(300 * time.Millisecond)
+		l, err := net.Listen("tcp", addr)
+		if err != nil {
+			return
+		}
+		site := httptest.NewUnstartedServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { _, _ = w.Write([]byte("<h1>home</h1>")) }))
+		site.Listener = l
+		site.Start()
+		t.Cleanup(site.Close)
+	}()
+
+	req := httptest.NewRequest(http.MethodGet, "/", nil)
+	res, err := a.Test(req, fiber.TestConfig{Timeout: 5 * time.Second})
+	require.NoError(t, err)
+	assert.Equal(t, http.StatusOK, res.StatusCode, "立ち上がるのを待ってから、ページを返す")
 }
 
 func TestAdminWritesTellTheSiteToForgetItsPages(t *testing.T) {
