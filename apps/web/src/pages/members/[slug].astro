@@ -4,7 +4,7 @@ import Linked from '../../components/Linked.astro';
 import LiveLink from '../../components/LiveLink.astro';
 import MemberLinks from '../../components/MemberLinks.astro';
 import MemberSlider from '../../components/MemberSlider.astro';
-import { accentColor, getMembers } from '../../data/members';
+import { accentColor, getMembers, mainImage } from '../../data/members';
 import { MEMBERS_URL } from '../../consts';
 
 const members = await getMembers();
@@ -12,7 +12,7 @@ const member = members.find((m) => m.slug === Astro.params.slug);
 if (!member) return Astro.rewrite('/404');
 ---
 
-<Layout title={member.name}>
+<Layout title={member.name} image={mainImage(member) && `/og/${member.slug}.png`}>
   <nav class="mx-auto max-w-6xl px-4 pt-6">
     <a href={MEMBERS_URL} class="inline-block py-1 text-sm text-paper/60 transition-colors hover:text-gold">← メンバー一覧へ</a>
   </nav>
