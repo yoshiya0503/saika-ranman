@@ -9,6 +9,8 @@ primary_region = 'nrt'
 
 [env]
   CANONICAL_HOST = 'saika-ranman.com'
+  # サイトを公開する。もう一度鍵をかけるなら、これを消して BASIC_AUTH_USER と BASIC_AUTH_PASSWORD を入れる
+  SITE_PUBLIC = 'true'
 
 # 管理画面から入れた画像の置き場所。ボリュームは 1 台にしか付かないので、マシンは 1 台で動かす
 [mounts]
