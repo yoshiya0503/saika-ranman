@@ -1,11 +1,10 @@
 // 推しコメのまとめをサーバーから受け取り、推しコメ Thanks のページに並べる。
-// 受け取る形は apps/server/pkg/services の OshiSummary と同じ。
+// 受け取る形は apps/server/pkg/services の OshiSummary と同じ。回数の多い人の並び(top)も届くが、
+// 応援してくれた人に差を付けないよう、サイトには出さない。
 interface OshiSummary {
   season: number;
   /** 新しい節が先 */
   rounds: { round: number; names: string[] }[];
-  /** 推しコメした節が多い順の上位 */
-  top: { name: string; count: number }[];
 }
 
 const API_URL = '/api/v1/oshi/thanks';
@@ -27,11 +26,6 @@ function render(root: HTMLElement, summary: OshiSummary) {
     slot('empty').hidden = false;
     return;
   }
-
-  slot('top-list').append(
-    ...summary.top.map((s) => fill(template('supporter'), { name: s.name, count: `${s.count}節` })),
-  );
-  slot('top').hidden = summary.top.length === 0;
 
   for (const round of summary.rounds) {
     const section = fill(template('round'), { title: `第${round.round}節` });

@@ -39,21 +39,9 @@ const about = await getAbout();
 
     <p class="mt-24 text-paper/70" data-slot="empty" hidden>集計が始まったら、ここにお名前が流れます。</p>
 
-    <div class="mt-24" data-slot="top" hidden>
-      <p class="text-xs tracking-[0.4em] text-gold">たくさん応援してくださった皆さま</p>
-      <ul class="mt-6 space-y-3 font-serif text-xl" data-slot="top-list"></ul>
-    </div>
-
     <div data-slot="rounds"></div>
 
     <p class="mt-32 font-serif text-2xl tracking-[0.3em] text-gold">{SITE_NAME}</p>
-
-    <template data-template="supporter">
-      <li>
-        <span data-field="name"></span>
-        <span class="ml-3 text-xs text-gold-soft" data-field="count"></span>
-      </li>
-    </template>
 
     <template data-template="round">
       <div class="mt-24">
