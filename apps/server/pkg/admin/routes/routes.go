@@ -65,6 +65,7 @@ func Register(app *fiber.App, cfg *config.Config) {
 	admin.Put("/rounds/:id", rounds.Update)
 	admin.Delete("/rounds/:id", rounds.Delete)
 	admin.Post("/rounds/:id/comments/import", rounds.ImportComments)
+	admin.Post("/rounds/:id/supporters/import", rounds.ImportNames)
 
 	admin.Get("/oshi-comments", oshiComments.List)
 	admin.Delete("/oshi-comments/:id", oshiComments.Delete)

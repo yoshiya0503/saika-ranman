@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"errors"
 	"time"
 
 	"github.com/gofiber/fiber/v3"
@@ -108,6 +109,37 @@ func (h *RoundHandler) ImportComments(c fiber.Ctx) error {
 		return err
 	}
 	result, err := services.ImportOshiComments(c.Context(), ctx.DB(), id, messages)
+	if err != nil {
+		return err
+	}
+	return c.JSON(result)
+}
+
+// ImportNames は、推しコメしてくれた人の名前の一覧 (names に、1 行に 1 人) を、サイトのチームへの推しコメとしてこの節に加える。
+// 同じ一覧を何度入れても、すでにいる人は増えない。
+func (h *RoundHandler) ImportNames(c fiber.Ctx) error {
+	id, err := h.ParseID(c)
+	if err != nil {
+		return err
+	}
+	ctx := appctx.From(c)
+	if _, err := gorm.G[models.Round](ctx.DB()).Where("id = ?", id).First(c.Context()); err != nil {
+		return err
+	}
+	var input struct {
+		Names string `json:"names"`
+	}
+	if err := c.Bind().Body(&input); err != nil {
+		return err
+	}
+	names := services.SupporterNames(input.Names)
+	if len(names) == 0 {
+		return validation.Errorf("names is required")
+	}
+	result, err := services.ImportSupporterNames(c.Context(), ctx.DB(), id, names)
+	if errors.Is(err, services.ErrNoOwnTeam) {
+		return validation.Errorf("own team is not registered")
+	}
 	if err != nil {
 		return err
 	}

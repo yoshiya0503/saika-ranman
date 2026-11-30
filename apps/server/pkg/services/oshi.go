@@ -106,6 +106,64 @@ func ImportOshiComments(ctx context.Context, db *gorm.DB, roundID uint, messages
 	return result, nil
 }
 
+// SupporterNames は、貼り付けた名前の一覧 (1 行に 1 人) を、空の行と重複を除いた名前の並びにする。
+// 人の区別は、大文字と小文字、前後の空白を無視した名前でする。
+func SupporterNames(text string) []string {
+	var names []string
+	seen := map[string]bool{}
+	for _, line := range strings.Split(text, "\n") {
+		name := strings.TrimSpace(line)
+		if key := supporterKey(name); name != "" && !seen[key] {
+			seen[key] = true
+			names = append(names, name)
+		}
+	}
+	return names
+}
+
+func supporterKey(name string) string {
+	return strings.ToLower(name)
+}
+
+// ImportSupporterNames は、推しコメしてくれた人の名前の一覧を、サイトのチームへの推しコメとして節の集計に加える。
+// チャットそのものではなく、数え終わった名前だけが手元にあるときに使う。
+//
+// 人の区別には名前 (YouTube のハンドル) を使うので、節をまたいで同じ名前の人が同じ人として数えられる。
+// 並びは一覧の順のまま残る。同じ一覧を何度入れても、すでにいる人は増えない。
+func ImportSupporterNames(ctx context.Context, db *gorm.DB, roundID uint, names []string) (ImportResult, error) {
+	var own models.Team
+	if err := db.WithContext(ctx).Where("is_own").First(&own).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return ImportResult{}, ErrNoOwnTeam
+		}
+		return ImportResult{}, fmt.Errorf("load own team: %w", err)
+	}
+
+	result := ImportResult{Total: len(names), Matched: len(names)}
+	now := time.Now()
+	err := db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		for i, name := range names {
+			// 一覧の順が残るように、時刻を少しずつずらす
+			at := now.Add(time.Duration(i) * time.Millisecond)
+			res := tx.Exec(`
+				INSERT INTO oshi_comments
+					(round_id, team_id, author_channel_id, author_name, commented_at, created_at, updated_at)
+				VALUES (?, ?, ?, ?, ?, ?, ?)
+				ON CONFLICT (round_id, author_channel_id) DO NOTHING`,
+				roundID, own.ID, supporterKey(name), name, at, now, now)
+			if res.Error != nil {
+				return fmt.Errorf("record supporter %s: %w", name, res.Error)
+			}
+			result.Recorded += int(res.RowsAffected)
+		}
+		return nil
+	})
+	if err != nil {
+		return ImportResult{}, err
+	}
+	return result, nil
+}
+
 // RoundSupporters は 1 つの節に推しコメしてくれた人たち。
 type RoundSupporters struct {
 	Round int `json:"round"`

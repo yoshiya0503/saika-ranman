@@ -66,3 +66,21 @@ export const useImportOshiComments = (roundId: number) => {
     onError: (e) => createFailedMessage({ status: "error", title: "チャットの取り込みに失敗しました" }, e),
   });
 };
+
+// 節に、推しコメしてくれた人の名前の一覧 (1 行に 1 人) を入れる
+export const useImportSupporterNames = (roundId: number) => {
+  const queryClient = useQueryClient();
+  const { createMessage, createFailedMessage } = useMessage();
+  return useMutation({
+    mutationFn: (names: string) => axios.post<ImportResult>(`/admin/v1/rounds/${roundId}/supporters/import`, { names }).then((r) => r.data),
+    onSuccess: (result) => {
+      queryClient.invalidateQueries({ queryKey: oshiComments.keys.lists() });
+      createMessage({
+        status: "success",
+        title: "名前を入れました",
+        description: `${result.total} 人のうち、新しく ${result.recorded} 人を記録しました。`,
+      });
+    },
+    onError: (e) => createFailedMessage({ status: "error", title: "名前の取り込みに失敗しました" }, e),
+  });
+};
