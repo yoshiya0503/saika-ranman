@@ -107,12 +107,13 @@ func ImportOshiComments(ctx context.Context, db *gorm.DB, roundID uint, messages
 }
 
 // SupporterNames は、貼り付けた名前の一覧 (1 行に 1 人) を、空の行と重複を除いた名前の並びにする。
+// 名前の頭の @ (YouTube のハンドルの印) は外す。
 // 人の区別は、大文字と小文字、前後の空白を無視した名前でする。
 func SupporterNames(text string) []string {
 	var names []string
 	seen := map[string]bool{}
 	for _, line := range strings.Split(text, "\n") {
-		name := strings.TrimSpace(line)
+		name := strings.TrimSpace(strings.TrimLeft(strings.TrimSpace(line), "@＠"))
 		if key := supporterKey(name); name != "" && !seen[key] {
 			seen[key] = true
 			names = append(names, name)

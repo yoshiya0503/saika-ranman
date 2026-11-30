@@ -98,7 +98,7 @@ func TestImportSupporterNames(t *testing.T) {
 	assert.Equal(t, http.StatusBadRequest, res.StatusCode, "サイトのチームが未登録")
 	require.Equal(t, http.StatusCreated, do(t, a, http.MethodPost, "/admin/v1/teams", `{"slug":"saika-ranman","name":"彩華爛漫","phrase":"彩華推し","is_own":true}`, owner).StatusCode)
 
-	// 空の行と、同じ人 (大文字と小文字、前後の空白の違い) は 1 人に数える
+	// 頭の @ は外す。空の行と、同じ人 (大文字と小文字、前後の空白の違い) は 1 人に数える
 	res = do(t, a, http.MethodPost, first, `{"names":"@かずま0904\n\n @Alice \n@alice\n@ボブ\n"}`, owner)
 	require.Equal(t, http.StatusOK, res.StatusCode)
 	assert.Equal(t, services.ImportResult{Total: 3, Matched: 3, Recorded: 3}, decode[services.ImportResult](t, res))
@@ -108,14 +108,14 @@ func TestImportSupporterNames(t *testing.T) {
 	assert.Equal(t, services.ImportResult{Total: 2, Matched: 2, Recorded: 1}, decode[services.ImportResult](t, res))
 	comments := decode[[]models.OshiComment](t, do(t, a, http.MethodGet, "/admin/v1/oshi-comments?round_id=1", nil, owner))
 	require.Len(t, comments, 4)
-	assert.Equal(t, []string{"@かずま0904", "@Alice", "@ボブ", "@キャロル"}, []string{comments[0].AuthorName, comments[1].AuthorName, comments[2].AuthorName, comments[3].AuthorName})
+	assert.Equal(t, []string{"かずま0904", "Alice", "ボブ", "キャロル"}, []string{comments[0].AuthorName, comments[1].AuthorName, comments[2].AuthorName, comments[3].AuthorName})
 
 	// 節が違えば、同じ人をもう一度数える
 	res = do(t, a, http.MethodPost, "/admin/v1/rounds/2/supporters/import", `{"names":"@alice"}`, owner)
 	assert.Equal(t, services.ImportResult{Total: 1, Matched: 1, Recorded: 1}, decode[services.ImportResult](t, res))
 	summary := decode[services.OshiSummary](t, do(t, a, http.MethodGet, "/api/v1/oshi/thanks", nil))
 	require.NotEmpty(t, summary.Top)
-	assert.Equal(t, services.Supporter{Name: "@alice", Count: 2}, summary.Top[0])
+	assert.Equal(t, services.Supporter{Name: "alice", Count: 2}, summary.Top[0])
 
 	assert.Equal(t, http.StatusBadRequest, do(t, a, http.MethodPost, first, `{"names":" \n "}`, owner).StatusCode, "名前が無い")
 	assert.Equal(t, http.StatusNotFound, do(t, a, http.MethodPost, "/admin/v1/rounds/999/supporters/import", `{"names":"@alice"}`, owner).StatusCode)
