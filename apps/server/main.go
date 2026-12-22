@@ -70,6 +70,11 @@ func main() {
 		go services.RunStreamsSync(jobs, db, app.NewYouTube(cfg), cfg.StreamsPerMember, cfg.StreamsSyncInterval)
 	}
 
+	// リーグ戦の予定: 本配信の枠とゲストを、公式サイトの日程から定期的に写す
+	if cfg.LeagueSyncEnabled() {
+		go services.RunLeagueSync(jobs, db, services.NewLeagueSite(cfg.LeagueScheduleURL), cfg.LeagueSyncInterval)
+	}
+
 	// サイトのページを作るプロセスを、一緒に起動して見張る
 	if cfg.SiteCommand != "" {
 		go runSite(jobs, cfg.SiteCommand)

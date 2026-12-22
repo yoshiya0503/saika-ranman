@@ -33,6 +33,9 @@ const (
 	StreamArchive  = "archive"
 )
 
+// EventMatch は予定の種類のうち、リーグ戦。公式サイトの日程から、配信の URL とゲストを写す。
+const EventMatch = "match"
+
 const (
 	// SessionCookie は管理画面のログイン状態 (トークン) を入れる Cookie。
 	SessionCookie = "saika_admin_session"

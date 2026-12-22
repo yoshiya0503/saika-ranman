@@ -76,6 +76,11 @@ type Config struct {
 	StreamsSyncInterval time.Duration `mapstructure:"streams_sync_interval"`
 	// メンバー 1 人につき、新しいほうから何本を持つか (YouTube が 1 回で返せるのは 50 本まで)
 	StreamsPerMember int `mapstructure:"streams_per_member"`
+
+	// リーグの公式サイトの「日程・結果」のページ。リーグ戦の予定の配信の URL とゲストを、ここから定期的に写す。空なら写さない
+	LeagueScheduleURL string `mapstructure:"league_schedule_url"`
+	// 取りにいく間隔。0 で写さない
+	LeagueSyncInterval time.Duration `mapstructure:"league_sync_interval"`
 }
 
 // viper の Unmarshal は既定値などで登録済みのキーにしか AutomaticEnv の環境変数を反映しないので、
@@ -121,6 +126,9 @@ func setDefaults(v *viper.Viper) {
 	v.SetDefault("youtube_base_url", "https://www.googleapis.com/youtube/v3")
 	v.SetDefault("streams_sync_interval", 5*time.Minute)
 	v.SetDefault("streams_per_member", 25)
+
+	v.SetDefault("league_schedule_url", "https://ytama-league.com/schedule")
+	v.SetDefault("league_sync_interval", 30*time.Minute)
 }
 
 func Load() (*Config, error) {
@@ -179,6 +187,9 @@ func (c *Config) validate() error {
 	if c.StreamsSyncInterval < 0 || c.StreamsPerMember <= 0 || c.StreamsPerMember > 50 {
 		return errors.New("config: streams_sync_interval must not be negative and streams_per_member must be 1-50")
 	}
+	if c.LeagueSyncInterval < 0 {
+		return errors.New("config: league_sync_interval must not be negative")
+	}
 	if (c.BasicAuthUser == "") != (c.BasicAuthPassword == "") {
 		return errors.New("config: basic_auth_user and basic_auth_password must be set together")
 	}
@@ -208,6 +219,10 @@ func (c *Config) DiscordEnabled() bool {
 
 func (c *Config) YouTubeEnabled() bool {
 	return c.YouTubeAPIKey != ""
+}
+
+func (c *Config) LeagueSyncEnabled() bool {
+	return c.LeagueScheduleURL != "" && c.LeagueSyncInterval > 0
 }
 
 func (c *Config) OwnerDiscordIDs() []string {
